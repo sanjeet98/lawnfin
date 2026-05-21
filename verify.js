@@ -2,7 +2,10 @@ const { supabase } = require('./database');
 
 async function cleanDatabase() {
   // Delete records in appropriate order to respect foreign key constraints:
-  // messages -> bookings -> policies -> professionals -> users
+  // messages -> bookings -> policies -> professionals -> users -> ai_chats
+  const { error: aiChatErr } = await supabase.from('ai_chats').delete().neq('id', 0);
+  if (aiChatErr) console.warn("Warning clearing ai_chats:", aiChatErr.message);
+
   const { error: msgErr } = await supabase.from('messages').delete().neq('id', 0);
   if (msgErr) console.warn("Warning clearing messages:", msgErr.message);
 
@@ -197,6 +200,95 @@ async function runTests() {
     }
     const chatData = await chatRes.json();
     console.log(`  ✓ AI response: ${chatData.response}`);
+
+    // I. Test AI Legal & Financial Advisor Agent Chat
+    console.log("\n11. Testing AI Advisor Agent Chat (POST /api/agent/chat)...");
+    const agentChatRes = await fetch('http://localhost:3001/api/agent/chat', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-user-id': clientUser.id.toString()
+      },
+      body: JSON.stringify({
+        message: "What makes a contract binding in Maharashtra?",
+        history: []
+      })
+    });
+    if (!agentChatRes.ok) {
+      const errData = await agentChatRes.json();
+      throw new Error(`AI Agent chat failed: ${errData.error || agentChatRes.statusText}`);
+    }
+    const agentChatData = await agentChatRes.json();
+    console.log(`  ✓ AI Agent response: ${agentChatData.response}`);
+
+    // J. Test GET and DELETE /api/ai-chats
+    console.log("\n12. Testing AI Chat History retrieval and deletion (GET & DELETE /api/ai-chats)...");
+    
+    // Fetch policy analyzer chat history
+    const getPolicyChatRes = await fetch(`http://localhost:3001/api/ai-chats?type=policy_analyzer`, {
+      headers: { 'x-user-id': clientUser.id.toString() }
+    });
+    if (!getPolicyChatRes.ok) {
+      throw new Error(`Failed to GET policy_analyzer chat history: ${getPolicyChatRes.statusText}`);
+    }
+    const policyChatHistory = await getPolicyChatRes.json();
+    console.log(`  ✓ Policy analyzer history retrieved: ${policyChatHistory.length} messages (expected: 2)`);
+    if (policyChatHistory.length !== 2) {
+      throw new Error(`Expected 2 messages in policy analyzer chat history, got ${policyChatHistory.length}`);
+    }
+
+    // Fetch advisor agent chat history
+    const getAgentChatRes = await fetch(`http://localhost:3001/api/ai-chats?type=ai_advisor`, {
+      headers: { 'x-user-id': clientUser.id.toString() }
+    });
+    if (!getAgentChatRes.ok) {
+      throw new Error(`Failed to GET ai_advisor chat history: ${getAgentChatRes.statusText}`);
+    }
+    const agentChatHistory = await getAgentChatRes.json();
+    console.log(`  ✓ Advisor agent history retrieved: ${agentChatHistory.length} messages (expected: 2)`);
+    if (agentChatHistory.length !== 2) {
+      throw new Error(`Expected 2 messages in advisor agent chat history, got ${agentChatHistory.length}`);
+    }
+
+    // Clear policy analyzer chat history
+    const deletePolicyChatRes = await fetch(`http://localhost:3001/api/ai-chats?type=policy_analyzer`, {
+      method: 'DELETE',
+      headers: { 'x-user-id': clientUser.id.toString() }
+    });
+    if (!deletePolicyChatRes.ok) {
+      throw new Error(`Failed to DELETE policy_analyzer chat history: ${deletePolicyChatRes.statusText}`);
+    }
+    console.log(`  ✓ Policy analyzer chat history deleted successfully.`);
+
+    // Confirm it's empty
+    const getPolicyChatRes2 = await fetch(`http://localhost:3001/api/ai-chats?type=policy_analyzer`, {
+      headers: { 'x-user-id': clientUser.id.toString() }
+    });
+    const policyChatHistory2 = await getPolicyChatRes2.json();
+    console.log(`  ✓ Policy analyzer history after delete retrieved: ${policyChatHistory2.length} messages (expected: 0)`);
+    if (policyChatHistory2.length !== 0) {
+      throw new Error(`Expected 0 messages in policy analyzer chat history after deletion, got ${policyChatHistory2.length}`);
+    }
+
+    // Clear advisor agent chat history
+    const deleteAgentChatRes = await fetch(`http://localhost:3001/api/ai-chats?type=ai_advisor`, {
+      method: 'DELETE',
+      headers: { 'x-user-id': clientUser.id.toString() }
+    });
+    if (!deleteAgentChatRes.ok) {
+      throw new Error(`Failed to DELETE ai_advisor chat history: ${deleteAgentChatRes.statusText}`);
+    }
+    console.log(`  ✓ Advisor agent chat history deleted successfully.`);
+
+    // Confirm it's empty
+    const getAgentChatRes2 = await fetch(`http://localhost:3001/api/ai-chats?type=ai_advisor`, {
+      headers: { 'x-user-id': clientUser.id.toString() }
+    });
+    const agentChatHistory2 = await getAgentChatRes2.json();
+    console.log(`  ✓ Advisor agent history after delete retrieved: ${agentChatHistory2.length} messages (expected: 0)`);
+    if (agentChatHistory2.length !== 0) {
+      throw new Error(`Expected 0 messages in advisor agent chat history after deletion, got ${agentChatHistory2.length}`);
+    }
 
     console.log("\n✓ All automated API, Database, and Flow checks passed successfully!");
     process.exit(0);

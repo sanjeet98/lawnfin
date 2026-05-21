@@ -59,6 +59,28 @@
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           Law & Finance Hub
         </button>
+        <button class="nav-link" data-target="ai-agent">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2" ry="2"/>
+            <rect x="9" y="9" width="6" height="6"/>
+            <line x1="9" y1="1" x2="9" y2="4"/>
+            <line x1="15" y1="1" x2="15" y2="4"/>
+            <line x1="9" y1="20" x2="9" y2="23"/>
+            <line x1="15" y1="20" x2="15" y2="23"/>
+            <line x1="20" y1="9" x2="23" y2="9"/>
+            <line x1="20" y1="15" x2="23" y2="15"/>
+            <line x1="1" y1="9" x2="4" y2="9"/>
+            <line x1="1" y1="15" x2="4" y2="15"/>
+          </svg>
+          AI Agent
+        </button>
+        <button class="nav-link" data-target="profile">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          Profile
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -74,32 +96,30 @@
         <div class="header-search">
           <span class="header-date" id="live-date">Thursday, 21 May 2026</span>
         </div>
-        
         <div class="header-actions">
           <!-- Notification Bell -->
           <button class="header-action-btn" id="notif-btn" popovertarget="notif-popover" aria-label="View notifications">
             <svg class="header-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            <span class="notif-badge">2</span>
+            <span class="notif-badge" id="notif-count" style="display: none;">0</span>
           </button>
           
           <!-- Native Popover for Notifications -->
           <div id="notif-popover" popover="auto" class="glass-popover notif-popover-panel">
             <h4>Notifications</h4>
             <hr>
-            <ul class="notif-list">
-              <li>
-                <span class="notif-dot alert"></span>
-                <p>Tax audit consultation with <strong>CA Ramesh Sharma</strong> is tomorrow at 10:00 AM.</p>
-              </li>
-              <li>
-                <span class="notif-dot info"></span>
-                <p>Your <strong>Motor Insurance</strong> expires in 3 months (10 Aug 2026).</p>
+            <ul class="notif-list" id="notif-list-container">
+              <li class="empty-notif">
+                <p>No new notifications.</p>
               </li>
             </ul>
           </div>
 
           <!-- User Session controls and Logout -->
           <div class="user-profile-menu">
+            <div class="user-avatar-wrap" id="header-avatar-wrap">
+              <img id="header-avatar" src="" alt="Avatar" class="header-avatar hidden">
+              <div id="header-avatar-placeholder" class="header-avatar-placeholder">SK</div>
+            </div>
             <div class="user-info">
               <span class="user-name" id="profile-name">Sanjeet Kaul</span>
               <span class="user-role" id="profile-role">Client</span>
@@ -235,53 +255,6 @@
               <div class="policy-cards-grid" id="policy-cards-grid">
                 <!-- Populated dynamically via API -->
                 <p class="loading-placeholder">Loading tracked policies...</p>
-              </div>
-
-              <!-- Dictionary and Legalities explanations via Native Details Accordion -->
-              <div class="glass-card policy-education-accordions">
-                <h3>Understanding Policy Legalese & Clauses</h3>
-                <p class="section-desc-para">Insurance contracts contain hidden parameters. Expand terms to understand their legal implications:</p>
-                
-                <details name="policy-lexicon" class="modern-details">
-                  <summary>Co-Payment Clause (Co-pay)</summary>
-                  <div class="details-content">
-                    <p><strong>Definition:</strong> A fixed percentage of the total claim bill that you agree to pay from your own pocket, while the insurance company covers the remaining percentage.</p>
-                    <p><strong>Example:</strong> If your health policy has a 10% co-payment clause, and the hospital bill is ₹1,00,000, you are legally bound to pay ₹10,000, and the insurer will pay ₹90,000.</p>
-                  </div>
-                </details>
-
-                <details name="policy-lexicon" class="modern-details">
-                  <summary>Deductibles</summary>
-                  <div class="details-content">
-                    <p><strong>Definition:</strong> The flat amount you must pay before the insurance company pays any money. Unlike co-pay, deductibles are absolute amounts, not percentages.</p>
-                    <p><strong>Example:</strong> Under motor insurance, a compulsory deductible of ₹1,000 is common. If repair costs are ₹5,000, you pay ₹1,000, and the insurer pays ₹4,000. If repairs are under ₹1,000, you cannot claim.</p>
-                  </div>
-                </details>
-
-                <details name="policy-lexicon" class="modern-details">
-                  <summary>Waiting Period (Pre-existing Disease)</summary>
-                  <div class="details-content">
-                    <p><strong>Definition:</strong> The amount of time that must pass after buying a policy before specific treatments or illnesses (like Diabetes, Hypertension, or joint replacement) are covered.</p>
-                    <p><strong>Legal Rule:</strong> In India, standard IRDAI rules cap waiting periods at 3-4 years (recently reduced to 3 years max). Claims made for these conditions during this period will be rejected.</p>
-                  </div>
-                </details>
-
-                <details name="policy-lexicon" class="modern-details">
-                  <summary>Exclusions (Permanent exclusions)</summary>
-                  <div class="details-content">
-                    <p><strong>Definition:</strong> A list of conditions, events, or items that are never covered under any circumstances by the policy.</p>
-                    <p><strong>Examples:</strong> Cosmetic surgeries, alternative treatments without scientific basis, war damages, or suicide attempts in health insurance; wear-and-tear or driving without a license in motor insurance.</p>
-                  </div>
-                </details>
-              </div>
-            </div>
-
-            <!-- Right Panel: Interactive Claim Helper Wizard -->
-            <!-- Right Panel: Interactive Claim Helper / AI Analyzer Tabs -->
-            <div class="policies-claim-helper-panel">
-              <div class="panel-tabs-header">
-                <button class="panel-tab-btn active" id="tab-btn-claim-helper">Claim Helper</button>
-                <button class="panel-tab-btn" id="tab-btn-policy-analyzer">AI Policy Analyzer</button>
               </div>
 
               <!-- Tab Content 1: Claim Helper -->
@@ -531,7 +504,7 @@
               </div>
 
               <!-- Tab Content 2: AI Policy Analyzer -->
-              <div id="tab-policy-analyzer" class="panel-tab-content" style="display: none;">
+              <div id="tab-policy-analyzer" class="panel-tab-content">
                 <div class="glass-card claim-helper-card">
                   <div class="claim-helper-header">
                     <span class="badge-accent">AI Powered</span>
@@ -596,6 +569,13 @@
                     <!-- Subtab 2: Chat -->
                     <div id="subtab-content-chat" class="analyzer-subtab-content">
                       <div class="analyzer-chat-container">
+                        <div class="analyzer-chat-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--border-light); padding-bottom: 8px;">
+                          <h4 style="margin: 0; font-size: 14px; color: var(--text-light);">Document Q&A Chat</h4>
+                          <button class="clear-chat-btn" id="btn-analyzer-clear-chat" title="Clear Conversation">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                            <span>Clear Chat</span>
+                          </button>
+                        </div>
                         <div class="analyzer-chat-messages" id="analyzer-chat-messages">
                           <!-- Welcome Message -->
                           <div class="chat-message system">
@@ -621,6 +601,44 @@
                   </div>
 
                 </div>
+              </div>
+
+              <!-- Dictionary and Legalities explanations via Native Details Accordion -->
+              <div class="glass-card policy-education-accordions">
+                <h3>Understanding Policy Legalese & Clauses</h3>
+                <p class="section-desc-para">Insurance contracts contain hidden parameters. Expand terms to understand their legal implications:</p>
+                
+                <details name="policy-lexicon" class="modern-details">
+                  <summary>Co-Payment Clause (Co-pay)</summary>
+                  <div class="details-content">
+                    <p><strong>Definition:</strong> A fixed percentage of the total claim bill that you agree to pay from your own pocket, while the insurance company covers the remaining percentage.</p>
+                    <p><strong>Example:</strong> If your health policy has a 10% co-payment clause, and the hospital bill is ₹1,00,000, you are legally bound to pay ₹10,000, and the insurer will pay ₹90,000.</p>
+                  </div>
+                </details>
+
+                <details name="policy-lexicon" class="modern-details">
+                  <summary>Deductibles</summary>
+                  <div class="details-content">
+                    <p><strong>Definition:</strong> The flat amount you must pay before the insurance company pays any money. Unlike co-pay, deductibles are absolute amounts, not percentages.</p>
+                    <p><strong>Example:</strong> Under motor insurance, a compulsory deductible of ₹1,00,00 is common. If repair costs are ₹5,000, you pay ₹1,000, and the insurer pays ₹4,000. If repairs are under ₹1,000, you cannot claim.</p>
+                  </div>
+                </details>
+
+                <details name="policy-lexicon" class="modern-details">
+                  <summary>Waiting Period (Pre-existing Disease)</summary>
+                  <div class="details-content">
+                    <p><strong>Definition:</strong> The amount of time that must pass after buying a policy before specific treatments or illnesses (like Diabetes, Hypertension, or joint replacement) are covered.</p>
+                    <p><strong>Legal Rule:</strong> In India, standard IRDAI rules cap waiting periods at 3-4 years (recently reduced to 3 years max). Claims made for these conditions during this period will be rejected.</p>
+                  </div>
+                </details>
+
+                <details name="policy-lexicon" class="modern-details">
+                  <summary>Exclusions (Permanent exclusions)</summary>
+                  <div class="details-content">
+                    <p><strong>Definition:</strong> A list of conditions, events, or items that are never covered under any circumstances by the policy.</p>
+                    <p><strong>Examples:</strong> Cosmetic surgeries, alternative treatments without scientific basis, war damages, or suicide attempts in health insurance; wear-and-tear or driving without a license in motor insurance.</p>
+                  </div>
+                </details>
               </div>
             </div>
 
@@ -1012,6 +1030,163 @@
           </div>
         </section>
 
+        <!-- PAGE 5: AI AGENT VIEW -->
+        <section id="page-ai-agent" class="page-view">
+          <div class="view-header">
+            <div>
+              <h1 class="view-title">AI Legal & Financial Advisor</h1>
+              <p class="view-subtitle">Instant, professional guidance on Indian law, tax filing, and insurance regulations.</p>
+            </div>
+          </div>
+
+          <!-- Key Warning Banner -->
+          <div class="warning-banner" id="agent-api-warning" style="display: none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span>Gemini API Key is not configured. Ask your server administrator to add GEMINI_API_KEY to the .env file.</span>
+          </div>
+
+          <div class="agent-chat-container glass-card">
+            <!-- Agent Intro Header -->
+            <div class="agent-chat-header">
+              <div class="agent-avatar-wrap">
+                <svg class="agent-avatar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="4" y="4" width="16" height="16" rx="2" ry="2"/>
+                  <rect x="9" y="9" width="6" height="6"/>
+                  <line x1="9" y1="1" x2="9" y2="4"/>
+                  <line x1="15" y1="1" x2="15" y2="4"/>
+                  <line x1="9" y1="20" x2="9" y2="23"/>
+                  <line x1="15" y1="20" x2="15" y2="23"/>
+                </svg>
+                <div class="agent-status-pulse"></div>
+              </div>
+              <div class="agent-header-info">
+                <h3>LawnFin Advisor Agent</h3>
+                <span class="agent-role-badge">AI Assistant</span>
+              </div>
+              <button class="clear-chat-btn" id="btn-agent-clear-chat" title="Clear Conversation">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                <span>Clear Chat</span>
+              </button>
+            </div>
+
+            <!-- Scrollable Chat Logs -->
+            <div class="agent-chat-messages" id="agent-chat-messages">
+              <div class="chat-message assistant">
+                Hello! I am your LawnFin Legal & Financial Advisor. Ask me anything about Indian income tax (ITR, deductions), insurance rules (IRDAI, exclusions, copay), or contract guidelines. How can I help you today?
+              </div>
+            </div>
+
+            <!-- Suggestion Prompts (hidden once chat starts) -->
+            <div class="agent-suggestions-grid" id="agent-suggestions">
+              <div class="suggestion-card" data-prompt="What are the main rules for claiming health insurance under IRDAI guidelines?">
+                <h5>IRDAI Claim Rules</h5>
+                <p>Learn about waiting periods and claim timelines.</p>
+              </div>
+              <div class="suggestion-card" data-prompt="What is the difference between tax deductions under Section 80C and Section 80D?">
+                <h5>80C vs 80D Deductions</h5>
+                <p>Maximize your income tax savings in India.</p>
+              </div>
+              <div class="suggestion-card" data-prompt="Under Indian contract law, what makes a contract legally binding?">
+                <h5>Legally Binding Contracts</h5>
+                <p>Essential components under the Indian Contract Act, 1872.</p>
+              </div>
+              <div class="suggestion-card" data-prompt="What is the penalty for filing my ITR late in India?">
+                <h5>ITR Late Filing Fee</h5>
+                <p>Understand the late fees and interest under Section 234F.</p>
+              </div>
+            </div>
+
+            <!-- Input Row -->
+            <form id="agent-chat-form" class="agent-chat-input-row">
+              <input type="text" id="agent-chat-input" placeholder="Type your message about Indian law, tax, or insurance..." autocomplete="off" required>
+              <button type="submit" class="gold-btn square-btn" id="btn-agent-send" aria-label="Send message">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- PAGE 6: PROFILE VIEW -->
+        <section id="page-profile" class="page-view">
+          <div class="view-header">
+            <div>
+              <h1 class="view-title">User Profile</h1>
+              <p class="view-subtitle">Manage your personal details, profession, income details, and profile picture.</p>
+            </div>
+          </div>
+
+          <div class="profile-layout-container">
+            <!-- Left Side: Profile Picture and Quick Info Card -->
+            <div class="profile-left-panel">
+              <div class="profile-pic-card glass-card">
+                <h3>Profile Picture</h3>
+                <div class="profile-avatar-large-wrap">
+                  <img id="profile-avatar-large" src="" alt="Profile Picture" class="profile-avatar-large hidden">
+                  <div id="profile-avatar-large-placeholder" class="profile-avatar-large-placeholder">SK</div>
+                </div>
+                <div class="profile-pic-upload-controls">
+                  <label for="profile-pic-file-input" class="secondary-btn upload-avatar-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Upload Photo
+                  </label>
+                  <input type="file" id="profile-pic-file-input" accept="image/png, image/jpeg, image/gif, image/webp" class="hidden">
+                  <p class="file-spec-text">Supports JPG, PNG, GIF, WEBP. Max 2MB.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Side: Details Edit Form -->
+            <div class="profile-right-panel">
+              <form id="form-profile-edit" class="glass-card profile-details-form">
+                <h3>Personal Details</h3>
+                <div id="profile-alert" class="auth-alert hidden"></div>
+
+                <div class="field-row">
+                  <div class="field">
+                    <label for="profile-email">Email Address</label>
+                    <input type="email" id="profile-email" readonly disabled class="readonly-field">
+                  </div>
+                  <div class="field">
+                    <label for="profile-name-input">Full Name*</label>
+                    <input type="text" id="profile-name-input" required placeholder="Your Full Name">
+                  </div>
+                </div>
+
+                <div class="field-row">
+                  <div class="field">
+                    <label for="profile-age">Age (Years)*</label>
+                    <input type="number" id="profile-age" required min="1" max="120" placeholder="e.g. 28">
+                  </div>
+                  <div class="field">
+                    <label for="profile-gender">Gender*</label>
+                    <select id="profile-gender" required>
+                      <option value="" disabled>Select Gender</option>
+                      <option value="male">Male</option>
+                      <option value="female">Female</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field-row">
+                  <div class="field">
+                    <label for="profile-profession">Profession (Optional)</label>
+                    <input type="text" id="profile-profession" placeholder="e.g. Software Engineer">
+                  </div>
+                  <div class="field">
+                    <label for="profile-income">Annual Income (₹, Optional)</label>
+                    <input type="number" id="profile-income" min="0" placeholder="e.g. 800000">
+                  </div>
+                </div>
+
+                <div class="profile-form-actions">
+                  <button type="submit" class="primary-btn">Save Changes</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
       </main>
 
     </div>
@@ -1202,6 +1377,33 @@
           <input type="password" id="signup-password" required placeholder="Minimum 6 characters" minlength="6">
         </div>
 
+        <div class="field-row">
+          <div class="field">
+            <label for="signup-age">Age (Years)*</label>
+            <input type="number" id="signup-age" required min="1" max="120" placeholder="e.g. 28">
+          </div>
+          <div class="field">
+            <label for="signup-gender">Gender*</label>
+            <select id="signup-gender" required>
+              <option value="" disabled selected>Select Gender</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="signup-profession">Profession (Optional)</label>
+            <input type="text" id="signup-profession" placeholder="e.g. Software Engineer">
+          </div>
+          <div class="field">
+            <label for="signup-income">Annual Income (₹, Optional)</label>
+            <input type="number" id="signup-income" min="0" placeholder="e.g. 800000">
+          </div>
+        </div>
+
         <!-- Dynamic Professional Fields Section -->
         <div id="auth-professional-fields" class="professional-fields-fieldset collapsed">
           <div class="field">
@@ -1230,36 +1432,6 @@
 
         <button type="submit" class="primary-btn auth-submit-btn">Create Free Account</button>
       </form>
-
-      <!-- SOCIAL OAUTH LOGIN -->
-      <div class="auth-oauth-container">
-        <div class="auth-divider">
-          <span>or continue with</span>
-        </div>
-        <div class="oauth-buttons">
-          <button type="button" class="oauth-btn google-btn" id="btn-oauth-google">
-            <svg class="oauth-icon" viewBox="0 0 24 24" width="18" height="18">
-              <path fill="#EA4335" d="M12.24 10.285V14.4h6.887c-.648 2.41-2.519 4.114-5.136 4.114-3.41 0-6.19-2.78-6.19-6.19s2.78-6.19 6.19-6.19c1.7 0 3.2.69 4.28 1.8l3.19-3.19C19.29 2.05 16.01 1 12.24 1A10.24 10.24 0 0 0 2 11.24a10.24 10.24 0 0 0 10.24 10.24c5.79 0 10.24-4.11 10.24-10.24 0-.69-.08-1.32-.21-1.95H12.24z"/>
-            </svg>
-            Google
-          </button>
-          <button type="button" class="oauth-btn apple-btn" id="btn-oauth-apple">
-            <svg class="oauth-icon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-              <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 4.17c.66-.81 1.11-1.93.99-3.06-1 .04-2.21.67-2.93 1.49-.62.69-1.16 1.84-1.01 2.96 1.12.09 2.27-.58 2.95-1.39z"/>
-            </svg>
-            Apple
-          </button>
-          <button type="button" class="oauth-btn microsoft-btn" id="btn-oauth-microsoft">
-            <svg class="oauth-icon" viewBox="0 0 23 23" width="18" height="18">
-              <path fill="#F25022" d="M0 0h11v11H0z"/>
-              <path fill="#7FBA00" d="M12 0h11v11H12z"/>
-              <path fill="#00A4EF" d="M0 12h11v11H0z"/>
-              <path fill="#FFB900" d="M12 12h11v11H12z"/>
-            </svg>
-            Microsoft
-          </button>
-        </div>
-      </div>
     </div>
   </div>
 

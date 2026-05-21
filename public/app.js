@@ -11,7 +11,9 @@ const state = {
   experts: [],
   bookings: [],
   activeBookingId: null,
-  chatInterval: null
+  chatInterval: null,
+  notifInterval: null,
+  agentChatHistory: []
 };
 
 // Global Headers Helper
@@ -81,10 +83,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   initClaimsWizard();
   initPolicyAnalyzer();
   initFormsAndCalculators();
+  initAiAgent();
+  initProfile();
   
   // Initial page load
   await loadAppState();
   renderCurrentView();
+  initRealtimeNotifications();
 });
 
 // Show / Hide Auth Screen Overlay
@@ -130,24 +135,30 @@ function initAuthFlow() {
   });
 
   // Dynamic professional field display
+  const updateProfFieldsVisibility = () => {
+    const checkedRadio = document.querySelector('input[name="signup-role"]:checked');
+    const selectedRole = checkedRadio ? checkedRadio.value : 'client';
+    if (selectedRole === 'lawyer' || selectedRole === 'ca') {
+      profFields.classList.remove('collapsed');
+      document.getElementById('signup-title').setAttribute('required', 'true');
+      document.getElementById('signup-specialization').setAttribute('required', 'true');
+      document.getElementById('signup-experience').setAttribute('required', 'true');
+      document.getElementById('signup-fee').setAttribute('required', 'true');
+    } else {
+      profFields.classList.add('collapsed');
+      document.getElementById('signup-title').removeAttribute('required');
+      document.getElementById('signup-specialization').removeAttribute('required');
+      document.getElementById('signup-experience').removeAttribute('required');
+      document.getElementById('signup-fee').removeAttribute('required');
+    }
+  };
+
   roleRadios.forEach(radio => {
-    radio.addEventListener('change', (e) => {
-      const selectedRole = e.target.value;
-      if (selectedRole === 'lawyer' || selectedRole === 'ca') {
-        profFields.classList.remove('collapsed');
-        document.getElementById('signup-title').setAttribute('required', 'true');
-        document.getElementById('signup-specialization').setAttribute('required', 'true');
-        document.getElementById('signup-experience').setAttribute('required', 'true');
-        document.getElementById('signup-fee').setAttribute('required', 'true');
-      } else {
-        profFields.classList.add('collapsed');
-        document.getElementById('signup-title').removeAttribute('required');
-        document.getElementById('signup-specialization').removeAttribute('required');
-        document.getElementById('signup-experience').removeAttribute('required');
-        document.getElementById('signup-fee').removeAttribute('required');
-      }
-    });
+    radio.addEventListener('change', updateProfFieldsVisibility);
   });
+
+  // Initialize visibility state on load
+  updateProfFieldsVisibility();
 
   // Login handler
   formLogin.addEventListener('submit', async (e) => {
@@ -210,7 +221,12 @@ function initAuthFlow() {
     const password = document.getElementById('signup-password').value;
     const role = document.querySelector('input[name="signup-role"]:checked').value;
     
-    const payload = { name, email, password, role };
+    const age = parseInt(document.getElementById('signup-age').value, 10);
+    const gender = document.getElementById('signup-gender').value;
+    const profession = document.getElementById('signup-profession').value || null;
+    const annual_income = document.getElementById('signup-income').value ? parseFloat(document.getElementById('signup-income').value) : null;
+
+    const payload = { name, email, password, role, age, gender, profession, annual_income };
 
     if (role === 'lawyer' || role === 'ca') {
       payload.title = document.getElementById('signup-title').value;
@@ -330,6 +346,10 @@ function initLogout() {
         clearInterval(state.chatInterval);
         state.chatInterval = null;
       }
+      if (state.notifInterval) {
+        clearInterval(state.notifInterval);
+        state.notifInterval = null;
+      }
       if (window.supabaseClient) {
         await window.supabaseClient.auth.signOut();
       }
@@ -381,6 +401,23 @@ async function loadAppState() {
     document.getElementById('profile-name').textContent = state.currentUser.name;
     document.getElementById('profile-role').textContent = state.currentUser.role.charAt(0).toUpperCase() + state.currentUser.role.slice(1);
     document.getElementById('dashboard-welcome').textContent = `Welcome back, ${state.currentUser.name.split(' ')[0]}!`;
+
+    // Set avatar or initials in header
+    const headerAvatar = document.getElementById('header-avatar');
+    const headerPlaceholder = document.getElementById('header-avatar-placeholder');
+    if (headerAvatar && headerPlaceholder) {
+      if (state.currentUser.profile_picture_url) {
+        headerAvatar.src = state.currentUser.profile_picture_url;
+        headerAvatar.classList.remove('hidden');
+        headerPlaceholder.classList.add('hidden');
+      } else {
+        headerAvatar.classList.add('hidden');
+        headerPlaceholder.classList.remove('hidden');
+        const names = state.currentUser.name.split(' ');
+        const initials = names.map(n => n.charAt(0)).join('').toUpperCase().slice(0, 2);
+        headerPlaceholder.textContent = initials || 'LF';
+      }
+    }
 
     // Adjust navigation or dashboard fields for professional accounts
     const badgeEl = document.querySelector('.user-role-badge');
@@ -441,6 +478,15 @@ function renderCurrentView() {
   } else if (state.activeTab === 'legal-info') {
     // Reset tabs
     document.getElementById('page-legal-info').classList.add('active');
+  } else if (state.activeTab === 'ai-agent') {
+    document.getElementById('page-ai-agent').classList.add('active');
+    loadAiChatHistory('ai_advisor').then(history => {
+      state.agentChatHistory = history;
+      renderAiAgent();
+    });
+  } else if (state.activeTab === 'profile') {
+    renderProfile();
+    document.getElementById('page-profile').classList.add('active');
   }
 }
 
@@ -575,6 +621,11 @@ function renderPolicies() {
       <div class="policy-card-header">
         <span class="policy-provider">${policy.provider}</span>
         <div class="policy-actions">
+          ${policy.pdf_url ? `
+          <a class="policy-action-btn pdf" href="${policy.pdf_url}" target="_blank" title="View PDF Document" style="display: inline-flex; align-items: center; justify-content: center; padding: 2px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          </a>
+          ` : ''}
           <button class="policy-action-btn edit" onclick="editPolicyDialog('${policy.id}')" title="Edit Clauses">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
           </button>
@@ -1057,6 +1108,13 @@ function renderConsultationList() {
 async function loadConsultationChat(bookingId) {
   state.activeBookingId = parseInt(bookingId);
   
+  // Set last viewed chat room timestamp to mark messages as read
+  localStorage.setItem('lastViewedChat_' + bookingId, new Date().toISOString());
+  // Update notifications UI instantly
+  if (typeof checkRealtimeNotifications === 'function') {
+    checkRealtimeNotifications();
+  }
+  
   // Show active chat window pane
   document.getElementById('chat-no-selection').style.display = 'none';
   const chatActive = document.getElementById('chat-active-window');
@@ -1095,6 +1153,9 @@ async function fetchAndRenderMessages() {
       return;
     }
     const messages = await res.json();
+    
+    // Update last viewed chat room timestamp since user is viewing it now
+    localStorage.setItem('lastViewedChat_' + state.activeBookingId, new Date().toISOString());
     
     const chatContainer = document.getElementById('chat-messages-container');
     const isAtBottom = chatContainer.scrollHeight - chatContainer.clientHeight <= chatContainer.scrollTop + 50;
@@ -1549,6 +1610,200 @@ function initFormsAndCalculators() {
 }
 
 /* ==========================================================================
+   AI LEGAL & FINANCIAL ADVISOR AGENT
+   ========================================================================== */
+
+function initAiAgent() {
+  const chatForm = document.getElementById('agent-chat-form');
+  const chatInput = document.getElementById('agent-chat-input');
+  const clearChatBtn = document.getElementById('btn-agent-clear-chat');
+  const suggestions = document.querySelectorAll('#agent-suggestions .suggestion-card');
+
+  if (chatForm) {
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = chatInput.value.trim();
+      if (text) {
+        sendAgentMessage(text);
+      }
+    });
+  }
+
+  if (clearChatBtn) {
+    clearChatBtn.addEventListener('click', () => {
+      clearAgentChat();
+    });
+  }
+
+  if (suggestions) {
+    suggestions.forEach(card => {
+      card.addEventListener('click', () => {
+        const prompt = card.getAttribute('data-prompt');
+        if (prompt) {
+          sendAgentMessage(prompt);
+        }
+      });
+    });
+  }
+
+  // Check Gemini Key Configuration on init
+  fetch('/api/config')
+    .then(res => res.json())
+    .then(config => {
+      const warningBanner = document.getElementById('agent-api-warning');
+      if (warningBanner) {
+        if (config && !config.hasGeminiKey) {
+          warningBanner.style.display = 'flex';
+        } else {
+          warningBanner.style.display = 'none';
+        }
+      }
+    })
+    .catch(err => console.error("Error loading config for AI agent warning:", err));
+}
+
+async function loadAiChatHistory(type) {
+  try {
+    const res = await fetch(`/api/ai-chats?type=${type}`, {
+      headers: getHeaders()
+    });
+    if (!res.ok) throw new Error("Failed to load chat history");
+    const data = await res.json();
+    return data;
+  } catch (err) {
+    console.error("Error loading chat history:", err);
+    return [];
+  }
+}
+
+function renderAiAgent() {
+  const chatMessages = document.getElementById('agent-chat-messages');
+  const suggestionsGrid = document.getElementById('agent-suggestions');
+  if (!chatMessages) return;
+
+  chatMessages.innerHTML = '';
+
+  if (state.agentChatHistory.length === 0) {
+    // Show default greeting
+    const greeting = document.createElement('div');
+    greeting.className = 'chat-message assistant';
+    
+    const contentWrap = document.createElement('div');
+    contentWrap.className = 'message-content';
+    contentWrap.textContent = 'Hello! I am your LawnFin Legal & Financial Advisor. Ask me anything about Indian income tax (ITR, deductions), insurance rules (IRDAI, exclusions, copay), or contract guidelines. How can I help you today?';
+    
+    greeting.appendChild(contentWrap);
+    chatMessages.appendChild(greeting);
+
+    if (suggestionsGrid) {
+      suggestionsGrid.style.display = 'grid';
+    }
+  } else {
+    // Render message history
+    state.agentChatHistory.forEach(msg => {
+      const bubble = document.createElement('div');
+      bubble.className = `chat-message ${msg.role === 'user' ? 'user' : 'assistant'}`;
+      
+      const contentWrap = document.createElement('div');
+      contentWrap.className = 'message-content';
+      
+      if (msg.role === 'user') {
+        contentWrap.textContent = msg.content;
+      } else {
+        contentWrap.innerHTML = renderMarkdown(msg.content);
+      }
+      
+      bubble.appendChild(contentWrap);
+      chatMessages.appendChild(bubble);
+    });
+
+    if (suggestionsGrid) {
+      suggestionsGrid.style.display = 'none';
+    }
+  }
+
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+async function sendAgentMessage(text) {
+  const chatInput = document.getElementById('agent-chat-input');
+  if (chatInput) {
+    chatInput.value = '';
+  }
+
+  // Push user message to history and re-render
+  state.agentChatHistory.push({ role: 'user', content: text });
+  renderAiAgent();
+
+  const chatMessages = document.getElementById('agent-chat-messages');
+  if (!chatMessages) return;
+
+  // Add animated typing indicator
+  const typingIndicator = document.createElement('div');
+  typingIndicator.className = 'typing-indicator-wrap';
+  typingIndicator.id = 'agent-typing-indicator';
+  typingIndicator.innerHTML = `
+    <div class="typing-dot"></div>
+    <div class="typing-dot"></div>
+    <div class="typing-dot"></div>
+  `;
+  chatMessages.appendChild(typingIndicator);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+
+  try {
+    const response = await fetch('/api/agent/chat', {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({
+        message: text,
+        history: state.agentChatHistory.slice(0, -1) // Everything except the message we just added
+      })
+    });
+
+    // Remove typing indicator
+    const indicatorEl = document.getElementById('agent-typing-indicator');
+    if (indicatorEl) indicatorEl.remove();
+
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error || 'Failed to get answer.');
+    }
+
+    const data = await response.json();
+    state.agentChatHistory.push({ role: 'assistant', content: data.response });
+    renderAiAgent();
+  } catch (err) {
+    console.error(err);
+    const indicatorEl = document.getElementById('agent-typing-indicator');
+    if (indicatorEl) indicatorEl.remove();
+
+    // Show error message bubble
+    const errorBubble = document.createElement('div');
+    errorBubble.className = 'chat-message assistant';
+    errorBubble.style.borderColor = 'var(--status-danger)';
+    errorBubble.innerHTML = `<span style="color: var(--status-danger);">⚠️ Error: ${escapeHtml(err.message)}</span>`;
+    chatMessages.appendChild(errorBubble);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+}
+
+async function clearAgentChat() {
+  if (!confirm("Are you sure you want to clear your conversation history? This will delete all logged messages permanently.")) return;
+  try {
+    const res = await fetch('/api/ai-chats?type=ai_advisor', {
+      method: 'DELETE',
+      headers: getHeaders()
+    });
+    if (!res.ok) throw new Error("Failed to delete chat history from server");
+    state.agentChatHistory = [];
+    renderAiAgent();
+  } catch (err) {
+    console.error("Error clearing chat:", err);
+    alert("Could not clear chat history: " + err.message);
+  }
+}
+
+/* ==========================================================================
    AI POLICY ANALYZER FRONTEND SYSTEM
    ========================================================================== */
 
@@ -1708,9 +1963,13 @@ function initPolicyAnalyzer() {
       state.activePolicyFilename = data.filename;
       state.policyChatHistory = [];
 
-      // Render summary html
-      summaryContainer.innerHTML = renderMarkdown(data.summary);
+      summaryContainer.innerHTML = renderSummaryDashboard(data.summary);
       activeFileStatus.textContent = 'Analysis Completed';
+
+      // Refresh application state to show the newly added policy in the tracker dashboard
+      await loadAppState();
+      renderPolicies();
+      renderDashboard();
 
       // Reset chat container
       resetChatArea();
@@ -1734,6 +1993,15 @@ function initPolicyAnalyzer() {
   const subtabContentSummary = document.getElementById('subtab-content-summary');
   const subtabContentChat = document.getElementById('subtab-content-chat');
 
+  function renderPolicyChatHistory(history) {
+    resetChatArea();
+    if (history && history.length > 0) {
+      history.forEach(msg => {
+        appendChatMessage(msg.role, msg.content);
+      });
+    }
+  }
+
   function selectSubtab(tab) {
     if (tab === 'summary') {
       subtabBtnSummary.classList.add('active');
@@ -1749,6 +2017,11 @@ function initPolicyAnalyzer() {
       subtabContentChat.style.display = 'block';
       subtabContentSummary.classList.remove('active');
       subtabContentSummary.style.display = 'none';
+
+      loadAiChatHistory('policy_analyzer').then(history => {
+        state.policyChatHistory = history;
+        renderPolicyChatHistory(history);
+      });
     }
   }
 
@@ -1833,6 +2106,25 @@ function initPolicyAnalyzer() {
       sendChatMessage();
     }
   });
+
+  const clearAnalyzerChatBtn = document.getElementById('btn-analyzer-clear-chat');
+  if (clearAnalyzerChatBtn) {
+    clearAnalyzerChatBtn.addEventListener('click', async () => {
+      if (!confirm("Are you sure you want to clear this policy's chat history? This will delete all logged messages permanently.")) return;
+      try {
+        const res = await fetch('/api/ai-chats?type=policy_analyzer', {
+          method: 'DELETE',
+          headers: getHeaders()
+        });
+        if (!res.ok) throw new Error("Failed to delete chat history from server");
+        state.policyChatHistory = [];
+        resetChatArea();
+      } catch (err) {
+        console.error("Error clearing analyzer chat:", err);
+        alert("Could not clear chat history: " + err.message);
+      }
+    });
+  }
 }
 
 function renderMarkdown(md) {
@@ -1901,4 +2193,490 @@ function parseInlineMarkdown(text) {
   // Code: `code`
   escaped = escaped.replace(/`(.*?)`/g, '<code>$1</code>');
   return escaped;
+}
+
+// Real-time notifications system
+function initRealtimeNotifications() {
+  // Check notifications immediately
+  checkRealtimeNotifications();
+  // Clear any existing interval
+  if (state.notifInterval) clearInterval(state.notifInterval);
+  // Set interval to check notifications every 10 seconds
+  state.notifInterval = setInterval(checkRealtimeNotifications, 10000);
+}
+
+function formatDateStr(d) {
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const date = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${date}`;
+}
+
+async function checkRealtimeNotifications() {
+  if (!state.currentUser) return;
+
+  // Fetch the latest bookings and policies in background to ensure real-time status
+  try {
+    const bookingsRes = await fetch('/api/bookings', { headers: getHeaders() });
+    if (bookingsRes.ok) {
+      state.bookings = await bookingsRes.json();
+    }
+    if (state.currentUser.role === 'client') {
+      const policiesRes = await fetch('/api/policies', { headers: getHeaders() });
+      if (policiesRes.ok) {
+        state.policies = await policiesRes.json();
+      }
+    }
+  } catch (err) {
+    console.error('Error fetching live data for notifications:', err);
+  }
+
+  const notifications = [];
+
+  // 1. Check Upcoming Bookings (Confirmed/Pending for today or tomorrow)
+  const todayStr = formatDateStr(new Date());
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const tomorrowStr = formatDateStr(tomorrow);
+
+  state.bookings.forEach(booking => {
+    if (booking.status === 'confirmed' || booking.status === 'pending') {
+      if (booking.date === todayStr || booking.date === tomorrowStr) {
+        const isClient = state.currentUser.role === 'client';
+        const partnerName = isClient ? booking.professional_name : booking.client_name;
+        const dayLabel = booking.date === todayStr ? 'today' : 'tomorrow';
+        
+        notifications.push({
+          type: 'booking',
+          bookingId: booking.id,
+          dotClass: 'info',
+          message: `📅 Consultation with ${partnerName} ${dayLabel} at ${booking.time_slot} (${booking.status})`,
+          timestamp: new Date(booking.date + 'T' + (booking.time_slot.split(' - ')[0] || '00:00')).getTime()
+        });
+      }
+    }
+  });
+
+  // 2. Check Policy Expirations (Client only, within 90 days or expired)
+  if (state.currentUser.role === 'client') {
+    state.policies.forEach(policy => {
+      const expiry = new Date(policy.expiry_date);
+      const today = new Date();
+      expiry.setHours(0, 0, 0, 0);
+      today.setHours(0, 0, 0, 0);
+      const msDiff = expiry.getTime() - today.getTime();
+      const daysDiff = Math.ceil(msDiff / (1000 * 60 * 60 * 24));
+
+      if (daysDiff < 0) {
+        notifications.push({
+          type: 'policy',
+          policyId: policy.id,
+          dotClass: 'alert',
+          message: `⚠️ Policy "${policy.policy_name}" expired on ${new Date(policy.expiry_date).toLocaleDateString('en-IN')}`,
+          timestamp: expiry.getTime()
+        });
+      } else if (daysDiff <= 90) {
+        notifications.push({
+          type: 'policy',
+          policyId: policy.id,
+          dotClass: 'warning',
+          message: `⚠️ Policy "${policy.policy_name}" is expiring in ${daysDiff} days (${new Date(policy.expiry_date).toLocaleDateString('en-IN')})`,
+          timestamp: expiry.getTime()
+        });
+      }
+    });
+  }
+
+  // 3. Check New Chat Messages for ALL user's bookings
+  try {
+    const messagePromises = state.bookings.map(async (booking) => {
+      const isChatOpen = state.activeBookingId === booking.id && state.activeTab === 'professionals';
+      if (isChatOpen) {
+        localStorage.setItem('lastViewedChat_' + booking.id, new Date().toISOString());
+        return null;
+      }
+
+      try {
+        const res = await fetch(`/api/bookings/${booking.id}/messages`, { headers: getHeaders() });
+        if (!res.ok) return null;
+        const messages = await res.json();
+        
+        const lastViewed = localStorage.getItem('lastViewedChat_' + booking.id);
+        const lastViewedTime = lastViewed ? new Date(lastViewed).getTime() : 0;
+        
+        const unreadMessages = messages.filter(msg => {
+          return msg.sender_id !== state.currentUser.id && new Date(msg.timestamp).getTime() > lastViewedTime;
+        });
+
+        if (unreadMessages.length > 0) {
+          const isClient = state.currentUser.role === 'client';
+          const partnerName = isClient ? booking.professional_name : booking.client_name;
+          
+          const latestMsg = unreadMessages[unreadMessages.length - 1];
+          return {
+            type: 'message',
+            bookingId: booking.id,
+            dotClass: 'info',
+            message: `💬 ${unreadMessages.length} new message${unreadMessages.length > 1 ? 's' : ''} from ${partnerName}`,
+            timestamp: new Date(latestMsg.timestamp).getTime()
+          };
+        }
+      } catch (err) {
+        console.error(`Error checking messages for booking ${booking.id}:`, err);
+      }
+      return null;
+    });
+
+    const results = await Promise.all(messagePromises);
+    results.forEach(res => {
+      if (res) {
+        notifications.push(res);
+      }
+    });
+  } catch (err) {
+    console.error('Error fetching real-time messages for notifications:', err);
+  }
+
+  // Sort notifications by timestamp descending (newest/most urgent first)
+  notifications.sort((a, b) => b.timestamp - a.timestamp);
+
+  renderRealtimeNotifications(notifications);
+}
+
+function renderRealtimeNotifications(notifications) {
+  const badgeEl = document.getElementById('notif-count');
+  const listContainer = document.getElementById('notif-list-container');
+  if (!listContainer || !badgeEl) return;
+
+  listContainer.innerHTML = '';
+
+  if (notifications.length === 0) {
+    badgeEl.textContent = '0';
+    badgeEl.style.display = 'none';
+    listContainer.innerHTML = `
+      <li class="empty-notif">
+        <p>No new notifications.</p>
+      </li>
+    `;
+    return;
+  }
+
+  // Show badge with count
+  badgeEl.textContent = notifications.length;
+  badgeEl.style.display = 'flex';
+
+  notifications.forEach(notif => {
+    const li = document.createElement('li');
+    if (notif.bookingId) {
+      li.className = 'clickable';
+      li.addEventListener('click', () => {
+        const notifPopover = document.getElementById('notif-popover');
+        if (notifPopover && typeof notifPopover.hidePopover === 'function') {
+          try {
+            notifPopover.hidePopover();
+          } catch (e) {
+            console.error('Error hiding popover:', e);
+          }
+        }
+        window.jumpToConsultation(notif.bookingId);
+      });
+    }
+
+    li.innerHTML = `
+      <span class="notif-dot ${notif.dotClass}"></span>
+      <div>
+        <p class="notif-text">${escapeHtml(notif.message)}</p>
+      </div>
+    `;
+    listContainer.appendChild(li);
+  });
+}
+
+function parsePolicySummary(markdown) {
+  const sections = {
+    overview: '',
+    inclusions: [],
+    exclusions: [],
+    recommendations: []
+  };
+
+  if (!markdown) return sections;
+
+  const lines = markdown.split('\n');
+  let currentSection = '';
+
+  for (let line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+
+    const lower = trimmed.toLowerCase();
+    
+    // Check if line is a header
+    if (lower.includes('overview') || (trimmed.startsWith('#') && lower.includes('overview'))) {
+      currentSection = 'overview';
+      continue;
+    } else if (lower.includes('exclusions') || lower.includes('not covered') || (trimmed.startsWith('#') && (lower.includes('exclusions') || lower.includes('not covered')))) {
+      currentSection = 'exclusions';
+      continue;
+    } else if (lower.includes('inclusions') || lower.includes('covered') || (trimmed.startsWith('#') && (lower.includes('inclusions') || lower.includes('covered')))) {
+      currentSection = 'inclusions';
+      continue;
+    } else if (lower.includes('recommendations') || (trimmed.startsWith('#') && lower.includes('recommendations'))) {
+      currentSection = 'recommendations';
+      continue;
+    }
+
+    // Add content to current section
+    if (currentSection === 'overview') {
+      sections.overview += (sections.overview ? '\n' : '') + line;
+    } else if (currentSection === 'inclusions') {
+      const bullet = line.replace(/^[\s*\-•\d.]+\s*/, '');
+      if (bullet) sections.inclusions.push(bullet);
+    } else if (currentSection === 'exclusions') {
+      const bullet = line.replace(/^[\s*\-•\d.]+\s*/, '');
+      if (bullet) sections.exclusions.push(bullet);
+    } else if (currentSection === 'recommendations') {
+      const bullet = line.replace(/^[\s*\-•\d.]+\s*/, '');
+      if (bullet) sections.recommendations.push(bullet);
+    }
+  }
+
+  // Fallback: if we couldn't parse anything into sections, treat entire markdown as overview
+  if (!sections.overview && sections.inclusions.length === 0 && sections.exclusions.length === 0 && sections.recommendations.length === 0) {
+    sections.overview = markdown;
+  }
+
+  return sections;
+}
+
+function renderSummaryDashboard(summaryMarkdown) {
+  const sections = parsePolicySummary(summaryMarkdown);
+
+  return `
+    <div class="analysis-dashboard">
+      <div class="analysis-card overview full-width">
+        <div class="analysis-card-header">
+          <div class="analysis-card-icon">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          </div>
+          <h4 class="analysis-card-title">Document Overview</h4>
+        </div>
+        <div class="analysis-text">
+          ${renderMarkdown(sections.overview || 'No overview details found in document.')}
+        </div>
+      </div>
+
+      <div class="analysis-card inclusions">
+        <div class="analysis-card-header">
+          <div class="analysis-card-icon">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <h4 class="analysis-card-title">What is Covered (Inclusions)</h4>
+        </div>
+        <ul class="analysis-list inclusions-list">
+          ${sections.inclusions.length > 0 
+            ? sections.inclusions.map(inc => `<li>${parseInlineMarkdown(inc)}</li>`).join('') 
+            : '<li>No specific inclusions parsed. See the full policy document.</li>'}
+        </ul>
+      </div>
+
+      <div class="analysis-card exclusions">
+        <div class="analysis-card-header">
+          <div class="analysis-card-icon">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+          </div>
+          <h4 class="analysis-card-title">What is Not Covered (Exclusions)</h4>
+        </div>
+        <ul class="analysis-list exclusions-list">
+          ${sections.exclusions.length > 0 
+            ? sections.exclusions.map(exc => `<li>${parseInlineMarkdown(exc)}</li>`).join('') 
+            : '<li>No specific exclusions parsed. See the full policy document.</li>'}
+        </ul>
+      </div>
+
+      <div class="analysis-card recommendations full-width">
+        <div class="analysis-card-header">
+          <div class="analysis-card-icon">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9.663 17h4.673M12 3v1m6.364.364l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 113.536 0V21h-2v-3.7z"/></svg>
+          </div>
+          <h4 class="analysis-card-title">Key Recommendations</h4>
+        </div>
+        <ul class="analysis-list recommendations-list">
+          ${sections.recommendations.length > 0 
+            ? sections.recommendations.map((rec, index) => `
+                <li>
+                  <span class="recommendation-number">${index + 1}</span>
+                  ${parseInlineMarkdown(rec)}
+                </li>
+              `).join('') 
+            : '<li>Review policy limits and consultation schedules.</li>'}
+        </ul>
+      </div>
+    </div>
+  `;
+}
+
+/* ==========================================================================
+   6. PROFILE COMPONENT & PICTURE UPLOADS
+   ========================================================================== */
+
+function initProfile() {
+  const formProfileEdit = document.getElementById('form-profile-edit');
+  const profilePicFileInput = document.getElementById('profile-pic-file-input');
+  const alertEl = document.getElementById('profile-alert');
+
+  if (formProfileEdit) {
+    formProfileEdit.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (alertEl) {
+        alertEl.classList.add('hidden');
+        alertEl.textContent = '';
+      }
+
+      const name = document.getElementById('profile-name-input').value;
+      const age = parseInt(document.getElementById('profile-age').value, 10);
+      const gender = document.getElementById('profile-gender').value;
+      const profession = document.getElementById('profile-profession').value || null;
+      const annual_income = document.getElementById('profile-income').value ? parseFloat(document.getElementById('profile-income').value) : null;
+
+      try {
+        const res = await fetch('/api/users/profile', {
+          method: 'PUT',
+          headers: getHeaders(),
+          body: JSON.stringify({ name, age, gender, profession, annual_income })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to update profile.');
+
+        // Update state and refresh UI
+        state.currentUser = { ...state.currentUser, name, age, gender, profession, annual_income };
+        
+        // Sync Header Text
+        document.getElementById('profile-name').textContent = state.currentUser.name;
+        document.getElementById('dashboard-welcome').textContent = `Welcome back, ${state.currentUser.name.split(' ')[0]}!`;
+
+        // Update avatar/initials
+        const headerPlaceholder = document.getElementById('header-avatar-placeholder');
+        if (headerPlaceholder) {
+          const names = state.currentUser.name.split(' ');
+          const initials = names.map(n => n.charAt(0)).join('').toUpperCase().slice(0, 2);
+          headerPlaceholder.textContent = initials || 'LF';
+        }
+
+        // Show success alert
+        if (alertEl) {
+          alertEl.textContent = '✅ Profile updated successfully!';
+          alertEl.className = 'auth-alert success';
+          alertEl.classList.remove('hidden');
+        }
+        
+        // Re-render profile page
+        renderProfile();
+      } catch (err) {
+        if (alertEl) {
+          alertEl.textContent = '❌ ' + err.message;
+          alertEl.className = 'auth-alert error';
+          alertEl.classList.remove('hidden');
+        }
+      }
+    });
+  }
+
+  if (profilePicFileInput) {
+    profilePicFileInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      if (alertEl) {
+        alertEl.classList.add('hidden');
+        alertEl.textContent = '';
+      }
+
+      const formData = new FormData();
+      formData.append('profile_picture', file);
+
+      try {
+        const res = await fetch('/api/users/profile/picture', {
+          method: 'POST',
+          headers: {
+            'Authorization': getHeaders().Authorization
+          },
+          body: formData
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to upload profile picture.');
+
+        // Update state and refresh UI
+        state.currentUser.profile_picture_url = data.profile_picture_url;
+
+        // Show success alert
+        if (alertEl) {
+          alertEl.textContent = '✅ Profile picture uploaded successfully!';
+          alertEl.className = 'auth-alert success';
+          alertEl.classList.remove('hidden');
+        }
+
+        // Update both header and profile page avatars
+        const headerAvatar = document.getElementById('header-avatar');
+        const headerPlaceholder = document.getElementById('header-avatar-placeholder');
+        if (headerAvatar && headerPlaceholder) {
+          headerAvatar.src = data.profile_picture_url;
+          headerAvatar.classList.remove('hidden');
+          headerPlaceholder.classList.add('hidden');
+        }
+
+        const profileAvatarLarge = document.getElementById('profile-avatar-large');
+        const profileAvatarPlaceholder = document.getElementById('profile-avatar-large-placeholder');
+        if (profileAvatarLarge && profileAvatarPlaceholder) {
+          profileAvatarLarge.src = data.profile_picture_url;
+          profileAvatarLarge.classList.remove('hidden');
+          profileAvatarPlaceholder.classList.add('hidden');
+        }
+      } catch (err) {
+        if (alertEl) {
+          alertEl.textContent = '❌ ' + err.message;
+          alertEl.className = 'auth-alert error';
+          alertEl.classList.remove('hidden');
+        }
+      }
+    });
+  }
+}
+
+function renderProfile() {
+  const profileEmail = document.getElementById('profile-email');
+  const profileNameInput = document.getElementById('profile-name-input');
+  const profileAge = document.getElementById('profile-age');
+  const profileGender = document.getElementById('profile-gender');
+  const profileProfession = document.getElementById('profile-profession');
+  const profileIncome = document.getElementById('profile-income');
+  
+  const profileAvatarLarge = document.getElementById('profile-avatar-large');
+  const profileAvatarPlaceholder = document.getElementById('profile-avatar-large-placeholder');
+  
+  const alertEl = document.getElementById('profile-alert');
+  if (alertEl) alertEl.classList.add('hidden');
+
+  // Populate data
+  if (profileEmail) profileEmail.value = state.currentUser.email || '';
+  if (profileNameInput) profileNameInput.value = state.currentUser.name || '';
+  if (profileAge) profileAge.value = state.currentUser.age || '';
+  if (profileGender) profileGender.value = state.currentUser.gender || '';
+  if (profileProfession) profileProfession.value = state.currentUser.profession || '';
+  if (profileIncome) profileIncome.value = state.currentUser.annual_income || '';
+
+  // Avatar handling
+  if (profileAvatarLarge && profileAvatarPlaceholder) {
+    if (state.currentUser.profile_picture_url) {
+      profileAvatarLarge.src = state.currentUser.profile_picture_url;
+      profileAvatarLarge.classList.remove('hidden');
+      profileAvatarPlaceholder.classList.add('hidden');
+    } else {
+      profileAvatarLarge.classList.add('hidden');
+      profileAvatarPlaceholder.classList.remove('hidden');
+      const names = state.currentUser.name.split(' ');
+      const initials = names.map(n => n.charAt(0)).join('').toUpperCase().slice(0, 2);
+      profileAvatarPlaceholder.textContent = initials || 'LF';
+    }
+  }
 }
