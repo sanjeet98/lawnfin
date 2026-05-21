@@ -653,6 +653,7 @@ window.deletePolicy = async function(id) {
 };
 
 // Wizard Steps handlers
+// Wizard Steps handlers
 function initClaimsWizard() {
   const selectPolicy = document.getElementById('claim-policy-select');
   const btnNext1 = document.getElementById('btn-claim-wizard-next1');
@@ -663,6 +664,75 @@ function initClaimsWizard() {
   const step1 = document.getElementById('claim-wizard-step1');
   const step2 = document.getElementById('claim-wizard-step2');
   const step3 = document.getElementById('claim-wizard-step3');
+
+  const hoursInput = document.getElementById('num-health-hours');
+  const hoursWarning = document.getElementById('health-hours-warning');
+  const hoursNormal = document.getElementById('health-hours-normal');
+
+  // Helper to sync segmented buttons UI from checkboxes
+  function syncSegmentedButtonsFromCheckboxes() {
+    document.querySelectorAll('.segmented-control').forEach(control => {
+      const syncId = control.getAttribute('data-sync');
+      const checkbox = document.getElementById(syncId);
+      if (checkbox) {
+        control.querySelectorAll('.segmented-btn').forEach(btn => {
+          const val = btn.getAttribute('data-val') === 'true';
+          if (checkbox.checked === val) {
+            btn.classList.add('active');
+          } else {
+            btn.classList.remove('active');
+          }
+        });
+      }
+    });
+  }
+
+  // Initialize segmented button click handlers
+  document.querySelectorAll('.segmented-control .segmented-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const currentBtn = e.currentTarget;
+      const control = currentBtn.closest('.segmented-control');
+      const syncId = control.getAttribute('data-sync');
+      const val = currentBtn.getAttribute('data-val') === 'true';
+
+      // Toggle active classes in UI
+      control.querySelectorAll('.segmented-btn').forEach(b => b.classList.remove('active'));
+      currentBtn.classList.add('active');
+
+      // Set the hidden checkbox state
+      const checkbox = document.getElementById(syncId);
+      if (checkbox) {
+        checkbox.checked = val;
+        // Dispatch change event so dynamic logic triggers
+        checkbox.dispatchEvent(new Event('change'));
+      }
+    });
+  });
+
+  // Hours notified input handler
+  if (hoursInput) {
+    const checkHours = () => {
+      const hours = parseInt(hoursInput.value) || 0;
+      if (hours > 24) {
+        hoursWarning.style.display = 'block';
+        hoursNormal.style.display = 'none';
+      } else {
+        hoursWarning.style.display = 'none';
+        hoursNormal.style.display = 'block';
+      }
+    };
+    hoursInput.addEventListener('input', checkHours);
+    hoursInput.addEventListener('change', checkHours);
+  }
+
+  // Setup dynamic waiting period sub-check and change listener immediately
+  const pedChk = document.getElementById('chk-health-ped');
+  const waitingGroup = document.getElementById('ped-passed-group');
+  if (pedChk && waitingGroup) {
+    pedChk.addEventListener('change', (e) => {
+      waitingGroup.style.display = e.target.checked ? 'block' : 'none';
+    });
+  }
 
   // Trigger diagnostics options based on chosen type
   btnNext1.addEventListener('click', () => {
@@ -683,12 +753,10 @@ function initClaimsWizard() {
     
     if (policy.policy_type === 'health') {
       document.getElementById('diag-health-questions').style.display = 'flex';
-      // Setup dynamic waiting period sub-check
-      const pedChk = document.getElementById('chk-health-ped');
-      const waitingGroup = document.getElementById('ped-passed-group');
-      pedChk.onchange = (e) => {
-        waitingGroup.style.display = e.target.checked ? 'block' : 'none';
-      };
+      // Sync waiting period display on navigation
+      if (pedChk && waitingGroup) {
+        waitingGroup.style.display = pedChk.checked ? 'block' : 'none';
+      }
     } else if (policy.policy_type === 'motor') {
       document.getElementById('diag-motor-questions').style.display = 'flex';
     } else if (policy.policy_type === 'electronics') {
@@ -720,9 +788,10 @@ function initClaimsWizard() {
         hoursNotified: parseInt(document.getElementById('num-health-hours').value) || 0
       };
     } else if (policy.policy_type === 'motor') {
+      // Sobriety test logic bug fixed: underInfluence = !isSober
       answers = {
         hasValidLicense: document.getElementById('chk-motor-license').checked,
-        underInfluence: document.getElementById('chk-motor-sober').checked, // Sobriety test
+        underInfluence: !document.getElementById('chk-motor-sober').checked,
         filedFir: document.getElementById('chk-motor-fir').checked,
         immediateReporting: document.getElementById('chk-motor-immediate').checked,
         isTheft: desc.toLowerCase().includes('theft') || desc.toLowerCase().includes('stolen'),
@@ -762,9 +831,15 @@ function initClaimsWizard() {
     document.getElementById('txt-claim-desc').value = '';
     document.getElementById('chk-health-ped').checked = false;
     document.getElementById('chk-health-ped-passed').checked = false;
-    document.getElementById('ped-passed-group').style.display = 'none';
+    if (waitingGroup) {
+      waitingGroup.style.display = 'none';
+    }
     document.getElementById('chk-health-network').checked = true;
-    document.getElementById('num-health-hours').value = '12';
+    if (hoursInput) {
+      hoursInput.value = '12';
+      hoursWarning.style.display = 'none';
+      hoursNormal.style.display = 'block';
+    }
     document.getElementById('chk-motor-license').checked = true;
     document.getElementById('chk-motor-sober').checked = true;
     document.getElementById('chk-motor-fir').checked = false;
@@ -772,6 +847,9 @@ function initClaimsWizard() {
     document.getElementById('chk-elec-liquid').checked = false;
     document.getElementById('chk-elec-repair').checked = false;
     document.getElementById('chk-gen-delay').checked = false;
+
+    // Sync UI segmented controls
+    syncSegmentedButtonsFromCheckboxes();
 
     step3.classList.remove('active');
     step1.classList.add('active');

@@ -309,65 +309,182 @@
 
                     <!-- State 2: Dynamic Questions based on type -->
                     <div id="claim-wizard-step2" class="wizard-step">
-                      <h4 id="claim-selected-policy-type">Health Insurance Diagnostics</h4>
+                      <h4 id="claim-selected-policy-type" class="wizard-policy-title">Health Insurance Diagnostics</h4>
                       
                       <!-- Health Questions Subform -->
                       <div class="diagnostic-questions-subform" id="diag-health-questions">
-                        <div class="chk-group">
-                          <input type="checkbox" id="chk-health-ped">
-                          <label for="chk-health-ped">Is the claim for a pre-existing medical condition (e.g. Diabetes, BP)?</label>
+                        <!-- Card 1: PED -->
+                        <div class="diagnostic-card">
+                          <div class="diagnostic-card-header">
+                            <span class="diagnostic-badge">Medical History</span>
+                            <div class="segmented-control" data-sync="chk-health-ped">
+                              <button type="button" class="segmented-btn" data-val="true">Yes</button>
+                              <button type="button" class="segmented-btn active" data-val="false">No</button>
+                            </div>
+                          </div>
+                          <h5>Pre-Existing Medical Conditions</h5>
+                          <p class="diagnostic-desc">Is this hospitalization related to a pre-existing medical condition (e.g. Diabetes, Hypertension, Asthma, Heart disease)?</p>
+                          <span class="diagnostic-hint">💡 Policy disclosures are audited. Pre-existing conditions have waiting exclusion periods.</span>
+                          <input type="checkbox" id="chk-health-ped" style="display: none;">
                         </div>
-                        <div class="chk-group" id="ped-passed-group" style="display:none; margin-left: 20px;">
-                          <input type="checkbox" id="chk-health-ped-passed">
-                          <label for="chk-health-ped-passed">Have you completed the waiting period (e.g. 2-3 years) for this policy?</label>
+
+                        <!-- Card 2: PED waiting period (nested) -->
+                        <div class="diagnostic-card nested-card" id="ped-passed-group" style="display: none;">
+                          <div class="diagnostic-card-header">
+                            <span class="diagnostic-badge warning">Waiting Period</span>
+                            <div class="segmented-control" data-sync="chk-health-ped-passed">
+                              <button type="button" class="segmented-btn" data-val="true">Yes</button>
+                              <button type="button" class="segmented-btn active" data-val="false">No</button>
+                            </div>
+                          </div>
+                          <h5>Waiting Period Completed?</h5>
+                          <p class="diagnostic-desc">Have you completed the mandatory continuous coverage waiting period (typically 2-4 years) under this policy?</p>
+                          <span class="diagnostic-hint">💡 Claims filed before the waiting period completes are legally rejected.</span>
+                          <input type="checkbox" id="chk-health-ped-passed" style="display: none;">
                         </div>
-                        <div class="chk-group">
-                          <input type="checkbox" id="chk-health-network" checked>
-                          <label for="chk-health-network">Is this hospital part of your provider's network (Cashless)?</label>
+
+                        <!-- Card 3: Network -->
+                        <div class="diagnostic-card">
+                          <div class="diagnostic-card-header">
+                            <span class="diagnostic-badge success">Network Check</span>
+                            <div class="segmented-control" data-sync="chk-health-network">
+                              <button type="button" class="segmented-btn active" data-val="true">Yes</button>
+                              <button type="button" class="segmented-btn" data-val="false">No</button>
+                            </div>
+                          </div>
+                          <h5>Cashless Network Hospital?</h5>
+                          <p class="diagnostic-desc">Is the hospital admitted to listed in your insurance provider's cashless network?</p>
+                          <span class="diagnostic-hint">💡 Non-network hospitals require out-of-pocket payment first and subsequent reimbursement claims.</span>
+                          <input type="checkbox" id="chk-health-network" checked style="display: none;">
                         </div>
-                        <div class="field mt-3">
-                          <label for="num-health-hours">How many hours after hospitalization did you notify the insurer?</label>
-                          <input type="number" id="num-health-hours" min="0" value="12" class="wizard-input">
+
+                        <!-- Card 4: Admission Hours -->
+                        <div class="diagnostic-card">
+                          <div class="diagnostic-card-header">
+                            <span class="diagnostic-badge info">Timeline</span>
+                            <div class="diagnostic-input-wrap">
+                              <input type="number" id="num-health-hours" min="0" value="12" class="wizard-number-input">
+                              <span class="input-unit">Hours</span>
+                            </div>
+                          </div>
+                          <h5>Notification Delay</h5>
+                          <p class="diagnostic-desc">How many hours after hospitalization did you notify the insurance provider?</p>
+                          <span class="diagnostic-hint warning" id="health-hours-warning" style="display: none;">⚠️ Exceeding 24 hours can trigger additional audits or claim rejections!</span>
+                          <span class="diagnostic-hint" id="health-hours-normal">💡 Emergency admissions must be notified within 24 hours of hospitalization.</span>
                         </div>
                       </div>
 
                       <!-- Motor Questions Subform -->
                       <div class="diagnostic-questions-subform" id="diag-motor-questions" style="display:none;">
-                        <div class="chk-group">
-                          <input type="checkbox" id="chk-motor-license" checked>
-                          <label for="chk-motor-license">Did the driver hold a valid Indian driving license?</label>
+                        <!-- Card 1: License -->
+                        <div class="diagnostic-card">
+                          <div class="diagnostic-card-header">
+                            <span class="diagnostic-badge success">Driver License</span>
+                            <div class="segmented-control" data-sync="chk-motor-license">
+                              <button type="button" class="segmented-btn active" data-val="true">Yes</button>
+                              <button type="button" class="segmented-btn" data-val="false">No</button>
+                            </div>
+                          </div>
+                          <h5>Valid Driving License?</h5>
+                          <p class="diagnostic-desc">Did the driver hold an active and valid Indian driving license for this vehicle class at the time of the incident?</p>
+                          <span class="diagnostic-hint">💡 Driving with an expired or incorrect category license immediately voids the policy.</span>
+                          <input type="checkbox" id="chk-motor-license" checked style="display: none;">
                         </div>
-                        <div class="chk-group">
-                          <input type="checkbox" id="chk-motor-sober" checked>
-                          <label for="chk-motor-sober">Was the driver completely sober (no alcohol/narcotics)?</label>
+
+                        <!-- Card 2: Sobriety -->
+                        <div class="diagnostic-card">
+                          <div class="diagnostic-card-header">
+                            <span class="diagnostic-badge success">Sobriety Check</span>
+                            <div class="segmented-control" data-sync="chk-motor-sober">
+                              <button type="button" class="segmented-btn active" data-val="true">Yes</button>
+                              <button type="button" class="segmented-btn" data-val="false">No</button>
+                            </div>
+                          </div>
+                          <h5>Completely Sober?</h5>
+                          <p class="diagnostic-desc">Was the driver completely sober and free from the influence of alcohol, drugs, or narcotics?</p>
+                          <span class="diagnostic-hint">💡 Driving under the influence violates standard insurance contract law (DUI exclusions).</span>
+                          <input type="checkbox" id="chk-motor-sober" checked style="display: none;">
                         </div>
-                        <div class="chk-group">
-                          <input type="checkbox" id="chk-motor-fir">
-                          <label for="chk-motor-fir">Is there an official police FIR report filed for this incident?</label>
+
+                        <!-- Card 3: FIR -->
+                        <div class="diagnostic-card">
+                          <div class="diagnostic-card-header">
+                            <span class="diagnostic-badge">Police Report</span>
+                            <div class="segmented-control" data-sync="chk-motor-fir">
+                              <button type="button" class="segmented-btn" data-val="true">Yes</button>
+                              <button type="button" class="segmented-btn active" data-val="false">No</button>
+                            </div>
+                          </div>
+                          <h5>First Information Report (FIR) Filed?</h5>
+                          <p class="diagnostic-desc">Has an official First Information Report (FIR) been registered with the local police station?</p>
+                          <span class="diagnostic-hint">💡 An FIR copy is legally mandatory for claims involving theft, fire, or third-party injury/property damage.</span>
+                          <input type="checkbox" id="chk-motor-fir" style="display: none;">
                         </div>
-                        <div class="chk-group">
-                          <input type="checkbox" id="chk-motor-immediate" checked>
-                          <label for="chk-motor-immediate">Was the claim reported before initiating repairs at the garage?</label>
+
+                        <!-- Card 4: Immediate Reporting -->
+                        <div class="diagnostic-card">
+                          <div class="diagnostic-card-header">
+                            <span class="diagnostic-badge success">Garage / Repair</span>
+                            <div class="segmented-control" data-sync="chk-motor-immediate">
+                              <button type="button" class="segmented-btn active" data-val="true">Yes</button>
+                              <button type="button" class="segmented-btn" data-val="false">No</button>
+                            </div>
+                          </div>
+                          <h5>Claim Initiated Before Repair?</h5>
+                          <p class="diagnostic-desc">Did you report the claim to the insurer prior to starting any vehicle repairs at the garage?</p>
+                          <span class="diagnostic-hint">💡 Starting repairs before a certified surveyor performs a damage assessment can result in rejection.</span>
+                          <input type="checkbox" id="chk-motor-immediate" checked style="display: none;">
                         </div>
                       </div>
 
                       <!-- Electronics Questions Subform -->
                       <div class="diagnostic-questions-subform" id="diag-electronics-questions" style="display:none;">
-                        <div class="chk-group">
-                          <input type="checkbox" id="chk-elec-liquid">
-                          <label for="chk-elec-liquid">Is the breakdown caused by liquid entry/water submersion?</label>
+                        <!-- Card 1: Liquid Damage -->
+                        <div class="diagnostic-card">
+                          <div class="diagnostic-card-header">
+                            <span class="diagnostic-badge">Fluid Check</span>
+                            <div class="segmented-control" data-sync="chk-elec-liquid">
+                              <button type="button" class="segmented-btn" data-val="true">Yes</button>
+                              <button type="button" class="segmented-btn active" data-val="false">No</button>
+                            </div>
+                          </div>
+                          <h5>Liquid Entry / Water Damage?</h5>
+                          <p class="diagnostic-desc">Was the device breakdown caused by liquid spill, submersion, or moisture exposure?</p>
+                          <span class="diagnostic-hint">💡 Liquid ingress is often subject to higher deductibles or partial exclusions.</span>
+                          <input type="checkbox" id="chk-elec-liquid" style="display: none;">
                         </div>
-                        <div class="chk-group">
-                          <input type="checkbox" id="chk-elec-repair">
-                          <label for="chk-elec-repair">Have you attempted any repairs at an unauthorized local shop?</label>
+
+                        <!-- Card 2: Unauthorized Repair -->
+                        <div class="diagnostic-card">
+                          <div class="diagnostic-card-header">
+                            <span class="diagnostic-badge">Third Party Shop</span>
+                            <div class="segmented-control" data-sync="chk-elec-repair">
+                              <button type="button" class="segmented-btn" data-val="true">Yes</button>
+                              <button type="button" class="segmented-btn active" data-val="false">No</button>
+                            </div>
+                          </div>
+                          <h5>Prior Disassembly Attempt?</h5>
+                          <p class="diagnostic-desc">Have you attempted any repairs or disassembly at an unauthorized local shop before filing?</p>
+                          <span class="diagnostic-hint">💡 Opening the device at unauthorized centers invalidates warranty clauses and insurance terms.</span>
+                          <input type="checkbox" id="chk-elec-repair" style="display: none;">
                         </div>
                       </div>
 
                       <!-- Other/General Questions Subform -->
                       <div class="diagnostic-questions-subform" id="diag-other-questions" style="display:none;">
-                        <div class="chk-group">
-                          <input type="checkbox" id="chk-gen-delay">
-                          <label for="chk-gen-delay">Was there a delay of more than 7 days in reporting this incident?</label>
+                        <!-- Card 1: Delayed Filing -->
+                        <div class="diagnostic-card">
+                          <div class="diagnostic-card-header">
+                            <span class="diagnostic-badge">Filing Time</span>
+                            <div class="segmented-control" data-sync="chk-gen-delay">
+                              <button type="button" class="segmented-btn" data-val="true">Yes</button>
+                              <button type="button" class="segmented-btn active" data-val="false">No</button>
+                            </div>
+                          </div>
+                          <h5>Reporting Delay (>7 Days)?</h5>
+                          <p class="diagnostic-desc">Has more than 7 days passed since the incident occurred before reporting to the insurer?</p>
+                          <span class="diagnostic-hint">💡 Late notification gives the insurance company legal grounds to reject or heavily audit the claim.</span>
+                          <input type="checkbox" id="chk-gen-delay" style="display: none;">
                         </div>
                       </div>
 
