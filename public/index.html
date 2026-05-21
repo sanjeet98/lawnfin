@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LawnFin | Indian Law & Financial Guidance Hub</title>
+  <!-- Google Fonts: Inter and Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Modern Web Feature Polyfills -->
+  <script type="module">
+    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+      import('https://cdn.jsdelivr.net/npm/invokers-polyfill@1.8.0/dist/index.min.js')
+        .then(() => console.log('Invoker Commands polyfill loaded'))
+        .catch(err => console.error('Error loading Invoker polyfill:', err));
+    }
+    if (!('popover' in HTMLElement.prototype)) {
+      import('https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover-fn.js')
+        .then(({ apply }) => {
+          apply();
+          console.log('Popover polyfill loaded');
+        })
+        .catch(err => console.error('Error loading Popover polyfill:', err));
+    }
+  </script>
+</head>
+<body>
+  <!-- App Layout Container -->
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation Landmark -->
+    <aside class="sidebar-container">
+      <div class="sidebar-logo">
+        <svg class="logo-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="M12 8v8"/>
+          <path d="M9 11h6"/>
+        </svg>
+        <span class="logo-text">Lawn<span>Fin</span></span>
+      </div>
+      
+      <nav class="sidebar-nav" aria-label="Main Navigation">
+        <button class="nav-link active" data-target="dashboard">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+          Dashboard
+        </button>
+        <button class="nav-link" data-target="policies">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          Policy Tracker
+        </button>
+        <button class="nav-link" data-target="professionals">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Expert Connect
+        </button>
+        <button class="nav-link" data-target="legal-info">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Law & Finance Hub
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="user-role-badge">Demo Mode</span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Container -->
+    <div class="main-workspace">
+      
+      <!-- Top Application Header -->
+      <header class="app-header">
+        <div class="header-search">
+          <span class="header-date" id="live-date">Thursday, 21 May 2026</span>
+        </div>
+        
+        <div class="header-actions">
+          <!-- Notification Bell -->
+          <button class="header-action-btn" id="notif-btn" popovertarget="notif-popover" aria-label="View notifications">
+            <svg class="header-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="notif-badge">2</span>
+          </button>
+          
+          <!-- Native Popover for Notifications -->
+          <div id="notif-popover" popover="auto" class="glass-popover notif-popover-panel">
+            <h4>Notifications</h4>
+            <hr>
+            <ul class="notif-list">
+              <li>
+                <span class="notif-dot alert"></span>
+                <p>Tax audit consultation with <strong>CA Ramesh Sharma</strong> is tomorrow at 10:00 AM.</p>
+              </li>
+              <li>
+                <span class="notif-dot info"></span>
+                <p>Your <strong>Motor Insurance</strong> expires in 3 months (10 Aug 2026).</p>
+              </li>
+            </ul>
+          </div>
+
+          <!-- User Session controls and Logout -->
+          <div class="user-profile-menu">
+            <div class="user-info">
+              <span class="user-name" id="profile-name">Sanjeet Kaul</span>
+              <span class="user-role" id="profile-role">Client</span>
+            </div>
+            <button id="logout-btn" class="logout-btn" title="Log Out">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+              <span>Logout</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Dynamic Pages Landmark -->
+      <main class="page-content-wrapper" id="main-content">
+        
+        <!-- PAGE 1: DASHBOARD VIEW -->
+        <section id="page-dashboard" class="page-view active">
+          <div class="view-header">
+            <div>
+              <h1 class="view-title">Dashboard</h1>
+              <p class="view-subtitle">Overview of your compliance, consultations, and financial protection assets.</p>
+            </div>
+            <div class="dashboard-greeting-date">
+              <span id="dashboard-welcome">Welcome back, Sanjeet!</span>
+            </div>
+          </div>
+
+          <!-- Quick Statistics Cards Grid -->
+          <div class="dashboard-stats-grid">
+            <div class="stat-card glass-card">
+              <div class="stat-header">
+                <span class="stat-title">Tracked Policies</span>
+                <span class="stat-icon-wrap blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+              </div>
+              <div class="stat-value" id="stat-policies-count">3</div>
+              <div class="stat-desc">Across Health, Motor, Electronics</div>
+            </div>
+
+            <div class="stat-card glass-card">
+              <div class="stat-header">
+                <span class="stat-title">Annual Outflow (Premiums)</span>
+                <span class="stat-icon-wrap gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+              </div>
+              <div class="stat-value" id="stat-premium-outflow">₹24,100</div>
+              <div class="stat-desc">Average monthly outflow: ₹2,008</div>
+            </div>
+
+            <div class="stat-card glass-card">
+              <div class="stat-header">
+                <span class="stat-title">Consultations booked</span>
+                <span class="stat-icon-wrap green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+              </div>
+              <div class="stat-value" id="stat-bookings-count">2</div>
+              <div class="stat-desc">1 active call scheduled tomorrow</div>
+            </div>
+          </div>
+
+          <!-- Bottom Grid: Left = Dynamic Notifications/Deadlines, Right = Active Bookings -->
+          <div class="dashboard-details-grid">
+            
+            <div class="glass-card dashboard-col">
+              <h3>Legal & Compliance Calendar</h3>
+              <div class="calendar-list" id="dashboard-calendar-events">
+                <!-- Seeding Calendar Events directly in HTML for completeness -->
+                <div class="calendar-item">
+                  <div class="calendar-date-badge alert">
+                    <span class="day">31</span>
+                    <span class="month">MAY</span>
+                  </div>
+                  <div class="calendar-details">
+                    <h4>Direct Tax FY25 Filing Window Opens</h4>
+                    <p>Income Tax return forms (ITR-1 & ITR-4) portal begins processing. Prepare Form 16.</p>
+                  </div>
+                </div>
+
+                <div class="calendar-item">
+                  <div class="calendar-date-badge warning">
+                    <span class="day">15</span>
+                    <span class="month">JUN</span>
+                  </div>
+                  <div class="calendar-details">
+                    <h4>1st Installment Advance Tax Due</h4>
+                    <p>Advance tax is mandatory if your tax liability exceeds ₹10,000 in a financial year.</p>
+                  </div>
+                </div>
+
+                <div class="calendar-item">
+                  <div class="calendar-date-badge info">
+                    <span class="day">31</span>
+                    <span class="month">JUL</span>
+                  </div>
+                  <div class="calendar-details">
+                    <h4>ITR filing deadline (Non-Audits)</h4>
+                    <p>Last date to file personal income tax return under Section 139(1) without penalties.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card dashboard-col">
+              <h3>Your Consultation Schedule</h3>
+              <div class="dashboard-bookings-list" id="dashboard-bookings-list">
+                <!-- Populated dynamically via app.js -->
+                <p class="loading-placeholder">Loading booked slots...</p>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+
+        <!-- PAGE 2: POLICIES TRACKER & CLAIM HELPER -->
+        <section id="page-policies" class="page-view">
+          <div class="view-header">
+            <div>
+              <h1 class="view-title">Policy Tracker</h1>
+              <p class="view-subtitle">Store and evaluate your insurance contracts. Track limits, waiting periods, and deductibles.</p>
+            </div>
+            <div>
+              <!-- Native button trigger for modal dialog -->
+              <button class="primary-btn" commandfor="dialog-policy" command="show-modal">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Track New Policy
+              </button>
+            </div>
+          </div>
+
+          <!-- Main Layout Split: Left = Policy Cards Grid + Exclusions Accordion, Right = Claim Helper Wizard -->
+          <div class="policies-split-layout">
+            
+            <!-- Left Panel -->
+            <div class="policies-main-panel">
+              <div class="policy-cards-grid" id="policy-cards-grid">
+                <!-- Populated dynamically via API -->
+                <p class="loading-placeholder">Loading tracked policies...</p>
+              </div>
+
+              <!-- Dictionary and Legalities explanations via Native Details Accordion -->
+              <div class="glass-card policy-education-accordions">
+                <h3>Understanding Policy Legalese & Clauses</h3>
+                <p class="section-desc-para">Insurance contracts contain hidden parameters. Expand terms to understand their legal implications:</p>
+                
+                <details name="policy-lexicon" class="modern-details">
+                  <summary>Co-Payment Clause (Co-pay)</summary>
+                  <div class="details-content">
+                    <p><strong>Definition:</strong> A fixed percentage of the total claim bill that you agree to pay from your own pocket, while the insurance company covers the remaining percentage.</p>
+                    <p><strong>Example:</strong> If your health policy has a 10% co-payment clause, and the hospital bill is ₹1,00,000, you are legally bound to pay ₹10,000, and the insurer will pay ₹90,000.</p>
+                  </div>
+                </details>
+
+                <details name="policy-lexicon" class="modern-details">
+                  <summary>Deductibles</summary>
+                  <div class="details-content">
+                    <p><strong>Definition:</strong> The flat amount you must pay before the insurance company pays any money. Unlike co-pay, deductibles are absolute amounts, not percentages.</p>
+                    <p><strong>Example:</strong> Under motor insurance, a compulsory deductible of ₹1,000 is common. If repair costs are ₹5,000, you pay ₹1,000, and the insurer pays ₹4,000. If repairs are under ₹1,000, you cannot claim.</p>
+                  </div>
+                </details>
+
+                <details name="policy-lexicon" class="modern-details">
+                  <summary>Waiting Period (Pre-existing Disease)</summary>
+                  <div class="details-content">
+                    <p><strong>Definition:</strong> The amount of time that must pass after buying a policy before specific treatments or illnesses (like Diabetes, Hypertension, or joint replacement) are covered.</p>
+                    <p><strong>Legal Rule:</strong> In India, standard IRDAI rules cap waiting periods at 3-4 years (recently reduced to 3 years max). Claims made for these conditions during this period will be rejected.</p>
+                  </div>
+                </details>
+
+                <details name="policy-lexicon" class="modern-details">
+                  <summary>Exclusions (Permanent exclusions)</summary>
+                  <div class="details-content">
+                    <p><strong>Definition:</strong> A list of conditions, events, or items that are never covered under any circumstances by the policy.</p>
+                    <p><strong>Examples:</strong> Cosmetic surgeries, alternative treatments without scientific basis, war damages, or suicide attempts in health insurance; wear-and-tear or driving without a license in motor insurance.</p>
+                  </div>
+                </details>
+              </div>
+            </div>
+
+            <!-- Right Panel: Interactive Claim Helper Wizard -->
+            <!-- Right Panel: Interactive Claim Helper / AI Analyzer Tabs -->
+            <div class="policies-claim-helper-panel">
+              <div class="panel-tabs-header">
+                <button class="panel-tab-btn active" id="tab-btn-claim-helper">Claim Helper</button>
+                <button class="panel-tab-btn" id="tab-btn-policy-analyzer">AI Policy Analyzer</button>
+              </div>
+
+              <!-- Tab Content 1: Claim Helper -->
+              <div id="tab-claim-helper" class="panel-tab-content active">
+                <div class="glass-card claim-helper-card">
+                  <div class="claim-helper-header">
+                    <span class="badge-accent">Smart Tools</span>
+                    <h3>Claim Decision Helper</h3>
+                    <p>Check if a potential claim is legally compliant with your policy terms before filing with the insurer.</p>
+                  </div>
+                  
+                  <hr>
+
+                  <!-- Claim Form Wizard Container -->
+                  <div class="claim-wizard-container">
+                    <!-- State 1: Choose Policy -->
+                    <div id="claim-wizard-step1" class="wizard-step active">
+                      <label for="claim-policy-select">Select a Policy to Evaluate:</label>
+                      <select id="claim-policy-select" class="wizard-input">
+                        <option value="">-- Choose active policy --</option>
+                        <!-- Populated dynamically -->
+                      </select>
+                      <button class="secondary-btn w-100 mt-3" id="btn-claim-wizard-next1">Continue to Diagnostics</button>
+                    </div>
+
+                    <!-- State 2: Dynamic Questions based on type -->
+                    <div id="claim-wizard-step2" class="wizard-step">
+                      <h4 id="claim-selected-policy-type">Health Insurance Diagnostics</h4>
+                      
+                      <!-- Health Questions Subform -->
+                      <div class="diagnostic-questions-subform" id="diag-health-questions">
+                        <div class="chk-group">
+                          <input type="checkbox" id="chk-health-ped">
+                          <label for="chk-health-ped">Is the claim for a pre-existing medical condition (e.g. Diabetes, BP)?</label>
+                        </div>
+                        <div class="chk-group" id="ped-passed-group" style="display:none; margin-left: 20px;">
+                          <input type="checkbox" id="chk-health-ped-passed">
+                          <label for="chk-health-ped-passed">Have you completed the waiting period (e.g. 2-3 years) for this policy?</label>
+                        </div>
+                        <div class="chk-group">
+                          <input type="checkbox" id="chk-health-network" checked>
+                          <label for="chk-health-network">Is this hospital part of your provider's network (Cashless)?</label>
+                        </div>
+                        <div class="field mt-3">
+                          <label for="num-health-hours">How many hours after hospitalization did you notify the insurer?</label>
+                          <input type="number" id="num-health-hours" min="0" value="12" class="wizard-input">
+                        </div>
+                      </div>
+
+                      <!-- Motor Questions Subform -->
+                      <div class="diagnostic-questions-subform" id="diag-motor-questions" style="display:none;">
+                        <div class="chk-group">
+                          <input type="checkbox" id="chk-motor-license" checked>
+                          <label for="chk-motor-license">Did the driver hold a valid Indian driving license?</label>
+                        </div>
+                        <div class="chk-group">
+                          <input type="checkbox" id="chk-motor-sober" checked>
+                          <label for="chk-motor-sober">Was the driver completely sober (no alcohol/narcotics)?</label>
+                        </div>
+                        <div class="chk-group">
+                          <input type="checkbox" id="chk-motor-fir">
+                          <label for="chk-motor-fir">Is there an official police FIR report filed for this incident?</label>
+                        </div>
+                        <div class="chk-group">
+                          <input type="checkbox" id="chk-motor-immediate" checked>
+                          <label for="chk-motor-immediate">Was the claim reported before initiating repairs at the garage?</label>
+                        </div>
+                      </div>
+
+                      <!-- Electronics Questions Subform -->
+                      <div class="diagnostic-questions-subform" id="diag-electronics-questions" style="display:none;">
+                        <div class="chk-group">
+                          <input type="checkbox" id="chk-elec-liquid">
+                          <label for="chk-elec-liquid">Is the breakdown caused by liquid entry/water submersion?</label>
+                        </div>
+                        <div class="chk-group">
+                          <input type="checkbox" id="chk-elec-repair">
+                          <label for="chk-elec-repair">Have you attempted any repairs at an unauthorized local shop?</label>
+                        </div>
+                      </div>
+
+                      <!-- Other/General Questions Subform -->
+                      <div class="diagnostic-questions-subform" id="diag-other-questions" style="display:none;">
+                        <div class="chk-group">
+                          <input type="checkbox" id="chk-gen-delay">
+                          <label for="chk-gen-delay">Was there a delay of more than 7 days in reporting this incident?</label>
+                        </div>
+                      </div>
+
+                      <div class="field mt-3">
+                        <label for="txt-claim-desc">Briefly describe the incident:</label>
+                        <textarea id="txt-claim-desc" rows="3" class="wizard-input" placeholder="e.g. Hospitalized for dengue fever treatment, or rear-ended by truck."></textarea>
+                      </div>
+
+                      <div class="btn-wizard-row">
+                        <button class="secondary-btn" id="btn-claim-wizard-back2">Back</button>
+                        <button class="primary-btn" id="btn-claim-wizard-analyze">Analyze Claim</button>
+                      </div>
+                    </div>
+
+                    <!-- State 3: Analysis Result -->
+                    <div id="claim-wizard-step3" class="wizard-step">
+                      <div class="analysis-result-header">
+                        <div class="gauge-container">
+                          <div class="gauge-score-value" id="claim-result-score">85%</div>
+                          <div class="gauge-lbl">Approval Probability</div>
+                        </div>
+                        <div class="analysis-verdict-badge" id="claim-result-status">APPROVED</div>
+                      </div>
+
+                      <div class="analysis-details-section">
+                        <h5>Contract Analysis Summary</h5>
+                        <ul class="analysis-bullets" id="claim-result-explanations">
+                          <!-- Filled dynamically -->
+                        </ul>
+                      </div>
+
+                      <div class="analysis-details-section">
+                        <h5>Recommended Actions & Steps</h5>
+                        <ul class="recommendation-bullets" id="claim-result-recommendations">
+                          <!-- Filled dynamically -->
+                        </ul>
+                      </div>
+
+                      <button class="secondary-btn w-100 mt-3" id="btn-claim-wizard-reset">Evaluate Another Incident</button>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab Content 2: AI Policy Analyzer -->
+              <div id="tab-policy-analyzer" class="panel-tab-content" style="display: none;">
+                <div class="glass-card claim-helper-card">
+                  <div class="claim-helper-header">
+                    <span class="badge-accent">AI Powered</span>
+                    <h3>AI Policy Analyzer</h3>
+                    <p>Upload a policy or affidavit (< 2MB) in PDF format. Gemini will extract legal terms, exclusions, and answer your questions.</p>
+                  </div>
+
+                  <hr>
+
+                  <!-- Warning Banner if API key is missing -->
+                  <div id="analyzer-api-warning" class="warning-banner" style="display: none;">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="margin-right: 8px; flex-shrink: 0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    <span>Gemini API Key is not configured. Ask your server administrator to add <code>GEMINI_API_KEY</code> to the <code>.env</code> file.</span>
+                  </div>
+
+                  <!-- Upload State / Zone -->
+                  <div id="analyzer-upload-zone" class="analyzer-drop-zone">
+                    <div class="drop-zone-content">
+                      <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color: var(--primary); margin-bottom: 12px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                      <p class="drop-zone-title">Drag & Drop Policy PDF</p>
+                      <p class="drop-zone-subtitle">or click to browse (Max 2MB)</p>
+                      <input type="file" id="analyzer-file-input" accept="application/pdf" style="display: none;">
+                    </div>
+                  </div>
+
+                  <!-- Active File Info -->
+                  <div id="analyzer-active-file" class="analyzer-active-file-card" style="display: none;">
+                    <div class="active-file-info">
+                      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color: var(--primary);"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                      <div class="active-file-name-wrap">
+                        <p class="active-file-name" id="active-file-name">policy.pdf</p>
+                        <p class="active-file-status" id="active-file-status">Ready to analyze</p>
+                      </div>
+                    </div>
+                    <button class="icon-btn-danger" id="btn-delete-active-file" title="Remove policy">
+                      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                    </button>
+                  </div>
+
+                  <!-- Loader State -->
+                  <div id="analyzer-loader" class="analyzer-loader-container" style="display: none;">
+                    <div class="glowing-spinner"></div>
+                    <p id="analyzer-loader-text">Analyzing your policy details with Gemini AI...</p>
+                  </div>
+
+                  <!-- Analysis Results & Chat Area (Visible only when file is analyzed) -->
+                  <div id="analyzer-results-area" style="display: none;">
+                    
+                    <!-- Sub-tabs within analyzer results: Summary & Chat -->
+                    <div class="analyzer-subtabs-header">
+                      <button class="analyzer-subtab-btn active" id="subtab-btn-summary">Analysis Summary</button>
+                      <button class="analyzer-subtab-btn" id="subtab-btn-chat">Ask Questions</button>
+                    </div>
+
+                    <!-- Subtab 1: Summary -->
+                    <div id="subtab-content-summary" class="analyzer-subtab-content active">
+                      <div class="policy-summary-container" id="policy-summary-container">
+                        <!-- AI Markdown Summary goes here -->
+                      </div>
+                    </div>
+
+                    <!-- Subtab 2: Chat -->
+                    <div id="subtab-content-chat" class="analyzer-subtab-content">
+                      <div class="analyzer-chat-container">
+                        <div class="analyzer-chat-messages" id="analyzer-chat-messages">
+                          <!-- Welcome Message -->
+                          <div class="chat-message system">
+                            <div class="message-content">
+                              I have analyzed this document. Feel free to ask me questions like:
+                              <ul>
+                                <li>Is maternity cover included?</li>
+                                <li>What is the co-payment percentage?</li>
+                                <li>What is the waiting period for pre-existing diseases?</li>
+                              </ul>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="analyzer-chat-input-row">
+                          <input type="text" id="analyzer-chat-input" placeholder="Ask about your policy..." autocomplete="off">
+                          <button class="primary-btn square-btn" id="btn-analyzer-chat-send">
+                            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+
+        <!-- PAGE 3: PROFESSIONAL CONNECT & CHAT SYSTEM -->
+        <section id="page-professionals" class="page-view">
+          <div class="view-header">
+            <div>
+              <h1 class="view-title">Connect with Experts</h1>
+              <p class="view-subtitle">Consult verified Chartered Accountants and Lawyers. Review slots and chat live on cases.</p>
+            </div>
+            <!-- Search & Filters -->
+            <div class="expert-search-wrap">
+              <label for="expert-search" class="sr-only">Search experts</label>
+              <input type="text" id="expert-search" class="expert-search-input" placeholder="Search specializations, CA, or Lawyer...">
+              <button class="search-action-btn" id="btn-expert-search">Search</button>
+            </div>
+          </div>
+
+          <!-- Section Navigation Tabs -->
+          <div class="expert-nav-tabs">
+            <button class="tab-btn active" data-type="all">All Experts</button>
+            <button class="tab-btn" data-type="lawyer">Lawyers</button>
+            <button class="tab-btn" data-type="ca">Chartered Accountants (CAs)</button>
+            <button class="tab-btn" data-type="bookings">Your Consultations</button>
+          </div>
+
+          <!-- Professionals Main Panels -->
+          <div id="expert-directory-pane" class="expert-tab-content active">
+            <div class="expert-cards-grid" id="expert-cards-grid">
+              <!-- Dynamically populated cards -->
+              <p class="loading-placeholder">Loading professional directories...</p>
+            </div>
+          </div>
+
+          <!-- Active Consultations & Chat Pane -->
+          <div id="expert-consultations-pane" class="expert-tab-content">
+            <div class="consultation-chat-split">
+              <!-- Sidebar list of bookings -->
+              <div class="chat-bookings-sidebar">
+                <h4>Active Consultations</h4>
+                <div class="chat-bookings-list" id="chat-bookings-list">
+                  <!-- Dynamic lists of active consultations -->
+                  <p class="loading-placeholder">No active consultations found.</p>
+                </div>
+              </div>
+              
+              <!-- Chat Box view -->
+              <div class="chat-main-window">
+                <div id="chat-no-selection" class="chat-fallback-screen">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="48" height="48" style="opacity: 0.3; margin-bottom: 12px;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  <p>Select a consultation from the list on the left to start chatting and upload paperwork.</p>
+                </div>
+
+                <div id="chat-active-window" class="chat-active-window" style="display:none;">
+                  <div class="chat-header-bar">
+                    <div>
+                      <h4 id="chat-recipient-name">CA Ramesh Sharma</h4>
+                      <p id="chat-consultation-title">Tax audit advice</p>
+                    </div>
+                    <div class="chat-header-actions">
+                      <span class="chat-status-indicator active">Consultation Open</span>
+                    </div>
+                  </div>
+                  
+                  <div class="chat-messages-container" id="chat-messages-container">
+                    <!-- Populated dynamically -->
+                  </div>
+
+                  <form class="chat-input-bar" id="chat-message-form">
+                    <label for="chat-message-text" class="sr-only">Type message</label>
+                    <input type="text" id="chat-message-text" placeholder="Explain your query, upload info..." required autocomplete="off">
+                    <button type="submit" class="primary-btn">Send</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- PAGE 4: INDIAN LEGAL & FINANCE SYSTEM & CALCULATORS -->
+        <section id="page-legal-info" class="page-view">
+          <div class="view-header">
+            <div>
+              <h1 class="view-title">India Law & Financial System Guide</h1>
+              <p class="view-subtitle">Access verified guides on taxes, courts, land registry, company audits, and arrest rights.</p>
+            </div>
+          </div>
+
+          <!-- Split Grid: Left = Legal Education Tabs, Right = Legal/Financial Calculators -->
+          <div class="legal-info-split-grid">
+            
+            <!-- Left panel: Legal Education content -->
+            <div class="glass-card legal-edu-pane">
+              <div class="edu-nav-tabs">
+                <button class="edu-tab-btn active" data-edu="tax">Taxes</button>
+                <button class="edu-tab-btn" data-edu="courts">Courts</button>
+                <button class="edu-tab-btn" data-edu="police">Police & Arrest</button>
+                <button class="edu-tab-btn" data-edu="land">Land Registry</button>
+                <button class="edu-tab-btn" data-edu="company">Company Audits</button>
+              </div>
+
+              <hr>
+
+              <div class="edu-content-container" id="edu-content-container">
+                <!-- Direct seed of Taxation data in HTML for high SEO performance and instant view -->
+                <article id="edu-tax-content" class="edu-article active">
+                  <h3>Indian Taxation System (Direct & Indirect)</h3>
+                  <p>In India, taxation is split into Direct Taxes (Income Tax paid directly by entities/individuals) and Indirect Taxes (GST, Custom duties levied on services and goods).</p>
+                  
+                  <h4>Income Tax Regimes (FY 2026-27 Slabs)</h4>
+                  <p>Taxpayers can choose between the <strong>Old Regime</strong> (which allows exemptions under 80C, 80D, HRA but features higher tax rates) and the revised <strong>New Regime</strong> (which offers lower rates but disclaims standard deductions, capping the rebate threshold up to ₹7,00,000).</p>
+                  
+                  <div class="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Income Slabs</th>
+                          <th>New Regime Rate</th>
+                          <th>Old Regime Rate</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>Up to ₹3,00,000</td>
+                          <td>Nil</td>
+                          <td>Nil</td>
+                        </tr>
+                        <tr>
+                          <td>₹3,00,001 - ₹6,00,000</td>
+                          <td>5%</td>
+                          <td>5% (from ₹2.5L to ₹5L)</td>
+                        </tr>
+                        <tr>
+                          <td>₹6,00,001 - ₹9,00,000</td>
+                          <td>10%</td>
+                          <td>20% (from ₹5L to ₹10L)</td>
+                        </tr>
+                        <tr>
+                          <td>₹9,00,001 - ₹12,00,000</td>
+                          <td>15%</td>
+                          <td>20%</td>
+                        </tr>
+                        <tr>
+                          <td>₹12,00,001 - ₹15,00,000</td>
+                          <td>20%</td>
+                          <td>30% (above ₹10L)</td>
+                        </tr>
+                        <tr>
+                          <td>Above ₹15,00,000</td>
+                          <td>30%</td>
+                          <td>30%</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <h4>Tax Deductions Checklists:</h4>
+                  <ul>
+                    <li><strong>Section 80C:</strong> Maximum ₹1.5L deduction for LIC premiums, PPF, ELSS, home loan principal, and school fees (Old Regime only).</li>
+                    <li><strong>Section 80D:</strong> Medical insurance premiums. Max ₹25,000 for self/family, and additional ₹50,000 if parents are senior citizens.</li>
+                    <li><strong>Section 24(b):</strong> Interest on home loan deduction up to ₹2L (Old Regime).</li>
+                  </ul>
+                </article>
+
+                <article id="edu-courts-content" class="edu-article">
+                  <h3>Indian Judicial System Hierarchy</h3>
+                  <p>The Judiciary in India is integrated, headed by the Supreme Court of India. The structure is hierarchical:</p>
+                  <ol>
+                    <li><strong>Supreme Court of India:</strong> The apex court based in New Delhi, containing appellate and original writs jurisdiction.</li>
+                    <li><strong>High Courts:</strong> The primary court of the states. There are 25 High Courts handling state appeals and Article 226 constitutional writs.</li>
+                    <li><strong>Subordinate District Courts:</strong> Sub-divided into Civil Courts (headed by District Judge) and Criminal Courts (headed by Sessions Judge).</li>
+                    <li><strong>Special Tribunals:</strong> Semi-judicial bodies created for specific topics, e.g., NCLT (Corporate Disputes), RERA (Real Estate claims), ITAT (Income Tax Appeals).</li>
+                  </ol>
+                  <h4>How to file a litigation claim (Legalities):</h4>
+                  <ul>
+                    <li><strong>Civil Suit:</strong> Commenced by filing a Plaint at the District Court. Follows the Civil Procedure Code (CPC), 1908.</li>
+                    <li><strong>Criminal Case:</strong> Commences either via registration of an FIR (First Information Report) or by filing a private Complaint directly with a Magistrate under Section 200 of the CrPC.</li>
+                  </ul>
+                </article>
+
+                <article id="edu-police-content" class="edu-article">
+                  <h3>Police Powers & Citizen's Arrest Rights</h3>
+                  <p>In India, citizen rights during police investigations are protected by the Constitution (Article 21 and 22) and the Code of Criminal Procedure (CrPC).</p>
+                  
+                  <h4>DK Basu Guidelines (Mandated by Supreme Court):</h4>
+                  <ul>
+                    <li><strong>Identification:</strong> Arresting officers must wear clear identification tag showing name and designation.</li>
+                    <li><strong>Arrest Memo:</strong> The officer must prepare a written memo of arrest at the time of arrest, signed by at least one family member/witness and the arrested individual.</li>
+                    <li><strong>Legal representation:</strong> The arrested person has the right to consult and meet an advocate of their choice during interrogation.</li>
+                    <li><strong>Medical Examination:</strong> Arrestee must be medically examined at the time of arrest and re-examined every 48 hours. A Magistrate must review the report.</li>
+                    <li><strong>24-hour Limit:</strong> The police must produce the arrested individual before a Judicial Magistrate within 24 hours of arrest (excluding travel time).</li>
+                  </ul>
+                  
+                  <h4>FIR Legalities:</h4>
+                  <p>Under Section 154 of the CrPC, a police officer is bound to register a First Information Report (FIR) for cognizable offenses immediately. If refused, citizens can mail the complaint directly to the Superintendent of Police (SP) or file it as a Private Complaint before a Magistrate.</p>
+                </article>
+
+                <article id="edu-land-content" class="edu-article">
+                  <h3>Land Registry & Real Estate Legalities</h3>
+                  <p>Land administration in India is managed at the State Level. Transactions require registration under the Registration Act, 1908.</p>
+                  
+                  <h4>Mandatory Registry Steps for Property Sale:</h4>
+                  <ol>
+                    <li><strong>Title Search:</strong> Verify original deeds going back 30 years at the Sub-Registrar Office to ensure the title is clear and unencumbered.</li>
+                    <li><strong>Draft Sale Deed:</strong> Draw up the contractual sale terms on stamp papers matching state registration values.</li>
+                    <li><strong>Pay Stamp Duty:</strong> Pay calculated state-level stamp duty. Registration fee is typically 1% of the property value.</li>
+                    <li><strong>Biometric Registry:</strong> Both buyer and seller must appear physically with two witnesses before the Sub-Registrar to execute the deed, submit biometric prints, and get the official Registered Document.</li>
+                  </ol>
+                  <h4>RERA Protections:</h4>
+                  <p>The Real Estate (Regulation and Development) Act, 2016 (RERA) legally protects home buyers from delayed handovers, structural defects for 5 years, and layout alterations without written consent.</p>
+                </article>
+
+                <article id="edu-company-content" class="edu-article">
+                  <h3>Company Incorporations & Audit Compliance</h3>
+                  <p>Commercial activities are governed by the Ministry of Corporate Affairs (MCA) under the Companies Act, 2013.</p>
+                  
+                  <h4>Types of Legal Entities in India:</h4>
+                  <ul>
+                    <li><strong>Private Limited Company (Pvt Ltd):</strong> Ideal for scaling. Minimum 2 shareholders. Offers limited liability. Requires strict statutory compliance.</li>
+                    <li><strong>Limited Liability Partnership (LLP):</strong> Combines partnership flexibility with corporate limited liability. Less statutory paperwork than Pvt Ltd.</li>
+                    <li><strong>One Person Company (OPC):</strong> Allows a single founder to register a limited liability corporate entity.</li>
+                  </ul>
+
+                  <h4>Mandatory Audits Explained:</h4>
+                  <ul>
+                    <li><strong>Statutory Audit:</strong> Mandatory audit of accounts conducted annually by an independent CA under the Companies Act, regardless of turnover.</li>
+                    <li><strong>Tax Audit:</strong> Mandatory under Section 44AB of the Income Tax Act if business turnover exceeds ₹1 Crore (₹10 Crores if 95% transactions are digital).</li>
+                    <li><strong>GST Audit:</strong> Replaced by self-certified GSTR-9C for businesses with annual aggregate turnover exceeding ₹5 Crores.</li>
+                  </ul>
+                </article>
+              </div>
+            </div>
+
+            <!-- Right panel: Interactive Calculators -->
+            <div class="glass-card calculators-pane">
+              <h3>Interactive Calculators</h3>
+              <div class="calc-tabs">
+                <button class="calc-tab-btn active" data-calc="tax">Tax Slabs</button>
+                <button class="calc-tab-btn" data-calc="emi">Loan EMI</button>
+                <button class="calc-tab-btn" data-calc="stamp">Stamp Duty</button>
+              </div>
+              
+              <hr>
+
+              <!-- CALCULATOR 1: INCOME TAX -->
+              <div id="calc-tax-panel" class="calc-panel active">
+                <form id="tax-calc-form">
+                  <div class="field">
+                    <label for="tax-gross-income">Gross Annual Income (₹)</label>
+                    <input type="number" id="tax-gross-income" min="0" value="1200000" class="calc-input" required>
+                  </div>
+                  
+                  <div class="field">
+                    <label for="tax-deductions">Section 80C Deductions (₹) <span class="lbl-regime-restriction">(Old Regime only)</span></label>
+                    <input type="number" id="tax-deductions" min="0" max="150000" value="150000" class="calc-input">
+                    <span class="field-hint">Max: ₹1,50,000 (PPF, LIC, ELSS, etc.)</span>
+                  </div>
+
+                  <div class="field">
+                    <label for="tax-medical-deductions">Section 80D Health Insurance (₹) <span class="lbl-regime-restriction">(Old Regime only)</span></label>
+                    <input type="number" id="tax-medical-deductions" min="0" max="75000" value="25000" class="calc-input">
+                    <span class="field-hint">Max: ₹25,000 (₹75,000 if parent is senior citizen)</span>
+                  </div>
+
+                  <button type="submit" class="primary-btn w-100 mt-2">Calculate & Compare regimes</button>
+                </form>
+
+                <div class="calc-results-wrap" id="tax-results-wrap" style="display:none;">
+                  <h5>Tax Calculation Comparison</h5>
+                  <div class="regime-results-grid">
+                    <div class="regime-col new-regime">
+                      <h6>New Tax Regime</h6>
+                      <div class="regime-tax-val" id="tax-new-value">₹0</div>
+                      <p>Rebate under 87A: <span id="tax-new-rebate">N/A</span></p>
+                      <p>Surcharge/Cess: <span id="tax-new-cess">₹0</span></p>
+                    </div>
+                    <div class="regime-col old-regime">
+                      <h6>Old Tax Regime</h6>
+                      <div class="regime-tax-val" id="tax-old-value">₹0</div>
+                      <p>Deductions Applied: <span id="tax-old-ded">₹0</span></p>
+                      <p>Surcharge/Cess: <span id="tax-old-cess">₹0</span></p>
+                    </div>
+                  </div>
+                  <div class="calc-verdict-box" id="tax-verdict-box">
+                    Recommendation: The <strong>New regime</strong> saves you <strong>₹45,000</strong>.
+                  </div>
+                </div>
+              </div>
+
+              <!-- CALCULATOR 2: LOAN EMI -->
+              <div id="calc-emi-panel" class="calc-panel">
+                <form id="emi-calc-form">
+                  <div class="field">
+                    <label for="emi-principal">Loan Principal Amount (₹)</label>
+                    <input type="number" id="emi-principal" min="10000" value="5000000" class="calc-input" required>
+                  </div>
+                  
+                  <div class="field">
+                    <label for="emi-rate">Annual Interest Rate (%)</label>
+                    <input type="range" id="emi-rate-slider" min="5" max="24" step="0.1" value="8.5" style="width: 100%">
+                    <div class="slider-display-row">
+                      <span>5%</span>
+                      <strong><span id="emi-rate-val">8.5</span>%</strong>
+                      <span>24%</span>
+                    </div>
+                    <span class="field-hint alert-hint" id="interest-usury-hint" style="display:none;">⚠️ Rates above 18% exceed corporate ceilings under Indian usury regulations.</span>
+                  </div>
+
+                  <div class="field">
+                    <label for="emi-tenure">Tenure (Years)</label>
+                    <input type="number" id="emi-tenure" min="1" max="30" value="20" class="calc-input" required>
+                  </div>
+
+                  <button type="submit" class="primary-btn w-100 mt-2">Compute EMI Details</button>
+                </form>
+
+                <div class="calc-results-wrap" id="emi-results-wrap" style="display:none;">
+                  <h5>Loan Repayment Estimates</h5>
+                  <div class="emi-results-stats">
+                    <div class="emi-stat-box">
+                      <span class="lbl">Monthly EMI</span>
+                      <span class="val" id="emi-val-display">₹43,391</span>
+                    </div>
+                    <div class="emi-stat-box">
+                      <span class="lbl">Total Interest</span>
+                      <span class="val" id="emi-interest-display">₹54,13,879</span>
+                    </div>
+                  </div>
+                  <p class="emi-repay-totals">Total Repayment: <strong id="emi-total-display">₹1,04,13,879</strong></p>
+                </div>
+              </div>
+
+              <!-- CALCULATOR 3: STAMP DUTY -->
+              <div id="calc-stamp-panel" class="calc-panel">
+                <form id="stamp-calc-form">
+                  <div class="field">
+                    <label for="stamp-state">Select State (State Laws differ)</label>
+                    <select id="stamp-state" class="calc-input" required>
+                      <option value="delhi">Delhi NCT (6% for Male, 4% for Female)</option>
+                      <option value="maharashtra">Maharashtra (5% Stamp Duty + 1% LBT/Cess)</option>
+                      <option value="karnataka">Karnataka (5% Stamp Duty + 2% Surcharge)</option>
+                      <option value="tamilnadu">Tamil Nadu (7% Stamp Duty + 2% Registration)</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label for="stamp-owner-gender">Owner Gender (Delhi offers rebates)</label>
+                    <select id="stamp-owner-gender" class="calc-input">
+                      <option value="male">Male</option>
+                      <option value="female">Female</option>
+                      <option value="joint">Joint (Male + Female)</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label for="stamp-prop-cost">Agreement Value / Property Cost (₹)</label>
+                    <input type="number" id="stamp-prop-cost" min="100000" value="6000000" class="calc-input" required>
+                  </div>
+
+                  <button type="submit" class="primary-btn w-100 mt-2">Calculate Stamp Duty & Fees</button>
+                </form>
+
+                <div class="calc-results-wrap" id="stamp-results-wrap" style="display:none;">
+                  <h5>Property Registry Calculations</h5>
+                  <div class="stamp-breakdown-row">
+                    <span>Stamp Duty Fee:</span>
+                    <strong id="stamp-duty-val">₹3,00,000</strong>
+                  </div>
+                  <div class="stamp-breakdown-row">
+                    <span>Registration Fee:</span>
+                    <strong id="stamp-reg-val">₹60,000</strong>
+                  </div>
+                  <hr>
+                  <div class="stamp-breakdown-row total">
+                    <span>Total Upfront Fees:</span>
+                    <strong id="stamp-total-val">₹3,60,000</strong>
+                  </div>
+                  <p class="stamp-legal-hint">💡 Under the Registration Act, 1908, failure to register a sale deed voids the title transfer, preventing legal title assertions in civil courts.</p>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </section>
+
+      </main>
+
+    </div>
+  </div>
+
+
+  <!-- DIALOG 1: TRACK OR EDIT INSURANCE POLICY -->
+  <dialog id="dialog-policy" class="glass-dialog">
+    <div class="dialog-header">
+      <h3 id="dialog-policy-title">Add New Policy to Tracker</h3>
+      <button class="dialog-close-btn" commandfor="dialog-policy" command="close" aria-label="Close dialog">&times;</button>
+    </div>
+    
+    <form id="form-policy" class="dialog-form">
+      <input type="hidden" id="policy-edit-id" value="">
+      
+      <div class="field">
+        <label for="policy-name">Policy Name / Plan Name</label>
+        <input type="text" id="policy-name" required placeholder="e.g. Optima Secure, or Car Package Policy">
+      </div>
+
+      <div class="dialog-fields-row">
+        <div class="field">
+          <label for="policy-provider">Insurance Provider</label>
+          <input type="text" id="policy-provider" required placeholder="e.g. HDFC ERGO, Star Health">
+        </div>
+        <div class="field">
+          <label for="policy-type">Policy Type</label>
+          <select id="policy-type" required>
+            <option value="health">Health Insurance</option>
+            <option value="life">Life Insurance</option>
+            <option value="motor">Motor Insurance</option>
+            <option value="home">Home Insurance</option>
+            <option value="electronics">Electronics Insurance</option>
+            <option value="other">Other Insurance</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="dialog-fields-row">
+        <div class="field">
+          <label for="policy-coverage">Coverage Sum Insured (₹)</label>
+          <input type="number" id="policy-coverage" min="0" required placeholder="e.g. 500000">
+        </div>
+        <div class="field">
+          <label for="policy-premium">Annual Premium (₹)</label>
+          <input type="number" id="policy-premium" min="0" required placeholder="e.g. 12000">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="policy-expiry">Expiry Date</label>
+        <input type="date" id="policy-expiry" required>
+      </div>
+
+      <!-- Legal and fine-print clauses -->
+      <fieldset class="dialog-fieldset">
+        <legend>Contract Fine Print & Clauses (Optional but key for Claim Helper)</legend>
+        
+        <div class="field">
+          <label for="policy-copay">Co-pay Clause</label>
+          <input type="text" id="policy-copay" placeholder="e.g. 10% for non-network rooms, or Nil">
+        </div>
+
+        <div class="field">
+          <label for="policy-waiting">Pre-existing disease Waiting Period</label>
+          <input type="text" id="policy-waiting" placeholder="e.g. 36 months for Diabetes, or None">
+        </div>
+
+        <div class="field">
+          <label for="policy-deductible">Deductible Clause</label>
+          <input type="text" id="policy-deductible" placeholder="e.g. ₹1,000 compulsory file charge, or Nil">
+        </div>
+
+        <div class="field">
+          <label for="policy-exclusions">Exclusions (Excluded diseases or damage cases)</label>
+          <input type="text" id="policy-exclusions" placeholder="e.g. Liquid damage, cosmetic surgeries, self-harm">
+        </div>
+      </fieldset>
+
+      <div class="dialog-actions-row">
+        <button type="button" class="secondary-btn" commandfor="dialog-policy" command="close">Cancel</button>
+        <button type="submit" class="primary-btn">Save Policy</button>
+      </div>
+    </form>
+  </dialog>
+
+
+  <!-- DIALOG 2: BOOK PROFESSIONAL CONSULTATION -->
+  <dialog id="dialog-book" class="glass-dialog">
+    <div class="dialog-header">
+      <h3>Book Professional Consultation</h3>
+      <button class="dialog-close-btn" commandfor="dialog-book" command="close" aria-label="Close dialog">&times;</button>
+    </div>
+    
+    <form id="form-book" class="dialog-form">
+      <input type="hidden" id="book-expert-id" value="">
+      
+      <div class="expert-mini-card">
+        <div id="book-expert-title-display">CA Ramesh Sharma</div>
+        <p id="book-expert-details-display">Income tax, audits, GST</p>
+      </div>
+
+      <div class="field">
+        <label for="book-date">Select Consultation Date</label>
+        <input type="date" id="book-date" required>
+      </div>
+
+      <div class="field">
+        <label for="book-slot">Available Time Slots</label>
+        <select id="book-slot" required>
+          <!-- Filled dynamically based on expert -->
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="book-desc">Describe your case & financial queries:</label>
+        <!-- Form field validation: validate on blur -->
+        <textarea id="book-desc" rows="4" required minlength="10" placeholder="e.g. I need to file my taxes under the new regime and verify deductions."></textarea>
+        <span class="error-msg">⚠️ Please explain in at least 10 characters.</span>
+      </div>
+
+      <div class="dialog-actions-row">
+        <button type="button" class="secondary-btn" commandfor="dialog-book" command="close">Cancel</button>
+        <button type="submit" class="primary-btn">Confirm Consultation</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- FULL SCREEN AUTHENTICATION OVERLAY -->
+  <div id="auth-screen-container" class="auth-screen-overlay hidden">
+    <div class="auth-card glass-panel">
+      <div class="auth-brand">
+        <span class="brand-logo">⚖️💰</span>
+        <h2>LawnFin</h2>
+        <p>Your Trust-First Legal & Financial Companion</p>
+      </div>
+
+      <!-- Auth Mode Selector (Login vs Signup) -->
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab-btn active">Sign In</button>
+        <button id="tab-signup" class="auth-tab-btn">Sign Up</button>
+      </div>
+
+      <!-- Error / Success Alert Box -->
+      <div id="auth-alert" class="auth-alert hidden"></div>
+
+      <!-- LOGIN FORM -->
+      <form id="form-login" class="auth-form active">
+        <div class="field">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" required placeholder="name@example.com">
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="primary-btn auth-submit-btn">Sign In to LawnFin</button>
+      </form>
+
+      <!-- SIGNUP FORM -->
+      <form id="form-signup" class="auth-form">
+        <!-- Signup Role Selector -->
+        <div class="role-selector-wrapper">
+          <span class="role-label">Choose your Role:</span>
+          <div class="role-segmented-control">
+            <input type="radio" name="signup-role" id="role-client" value="client" checked>
+            <label for="role-client">Client / User</label>
+
+            <input type="radio" name="signup-role" id="role-lawyer" value="lawyer">
+            <label for="role-lawyer">Lawyer</label>
+
+            <input type="radio" name="signup-role" id="role-ca" value="ca">
+            <label for="role-ca">C.A.</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="signup-name">Full Name</label>
+          <input type="text" id="signup-name" required placeholder="Enter your full name">
+        </div>
+        <div class="field">
+          <label for="signup-email">Email Address</label>
+          <input type="email" id="signup-email" required placeholder="name@example.com">
+        </div>
+        <div class="field">
+          <label for="signup-password">Password</label>
+          <input type="password" id="signup-password" required placeholder="Minimum 6 characters" minlength="6">
+        </div>
+
+        <!-- Dynamic Professional Fields Section -->
+        <div id="auth-professional-fields" class="professional-fields-fieldset collapsed">
+          <div class="field">
+            <label for="signup-title">Professional Title</label>
+            <input type="text" id="signup-title" placeholder="e.g. Senior Corporate Advocate / Tax Specialist">
+          </div>
+          <div class="field">
+            <label for="signup-specialization">Specialization Area</label>
+            <input type="text" id="signup-specialization" placeholder="e.g. Civil Litigation, Corporate Law, GST, Audits">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="signup-experience">Experience (Years)</label>
+              <input type="number" id="signup-experience" min="0" max="60" placeholder="e.g. 5">
+            </div>
+            <div class="field">
+              <label for="signup-fee">Hourly Consultation Fee (₹)</label>
+              <input type="number" id="signup-fee" min="0" placeholder="e.g. 1500">
+            </div>
+          </div>
+          <div class="field">
+            <label for="signup-bio">Short Professional Bio</label>
+            <textarea id="signup-bio" rows="3" placeholder="Provide a brief summary of your expertise and background..."></textarea>
+          </div>
+        </div>
+
+        <button type="submit" class="primary-btn auth-submit-btn">Create Free Account</button>
+      </form>
+
+      <!-- SOCIAL OAUTH LOGIN -->
+      <div class="auth-oauth-container">
+        <div class="auth-divider">
+          <span>or continue with</span>
+        </div>
+        <div class="oauth-buttons">
+          <button type="button" class="oauth-btn google-btn" id="btn-oauth-google">
+            <svg class="oauth-icon" viewBox="0 0 24 24" width="18" height="18">
+              <path fill="#EA4335" d="M12.24 10.285V14.4h6.887c-.648 2.41-2.519 4.114-5.136 4.114-3.41 0-6.19-2.78-6.19-6.19s2.78-6.19 6.19-6.19c1.7 0 3.2.69 4.28 1.8l3.19-3.19C19.29 2.05 16.01 1 12.24 1A10.24 10.24 0 0 0 2 11.24a10.24 10.24 0 0 0 10.24 10.24c5.79 0 10.24-4.11 10.24-10.24 0-.69-.08-1.32-.21-1.95H12.24z"/>
+            </svg>
+            Google
+          </button>
+          <button type="button" class="oauth-btn apple-btn" id="btn-oauth-apple">
+            <svg class="oauth-icon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+              <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 4.17c.66-.81 1.11-1.93.99-3.06-1 .04-2.21.67-2.93 1.49-.62.69-1.16 1.84-1.01 2.96 1.12.09 2.27-.58 2.95-1.39z"/>
+            </svg>
+            Apple
+          </button>
+          <button type="button" class="oauth-btn microsoft-btn" id="btn-oauth-microsoft">
+            <svg class="oauth-icon" viewBox="0 0 23 23" width="18" height="18">
+              <path fill="#F25022" d="M0 0h11v11H0z"/>
+              <path fill="#7FBA00" d="M12 0h11v11H12z"/>
+              <path fill="#00A4EF" d="M0 12h11v11H0z"/>
+              <path fill="#FFB900" d="M12 12h11v11H12z"/>
+            </svg>
+            Microsoft
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supabase JS Client library -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Main JavaScript App Code -->
+  <script src="app.js"></script>
+</body>
+</html>
