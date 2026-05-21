@@ -995,7 +995,7 @@ app.post('/api/policies/analyze/upload', uploadWrapper, async (req, res) => {
 
   try {
     const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
     // Read file buffer and prepare inlineData
     const fileBuffer = fs.readFileSync(file.path);
@@ -1064,7 +1064,7 @@ app.post('/api/policies/analyze/chat', async (req, res) => {
 
   try {
     const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
     // Read the PDF from disk
     const fileBuffer = fs.readFileSync(filePath);
