@@ -1260,8 +1260,21 @@ async function loadConsultationChat(bookingId) {
       }
       
       if (bookingDateTimeEl) {
-        const formattedBookingDate = new Date(booking.date).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-        bookingDateTimeEl.textContent = `${formattedBookingDate} | ${booking.time_slot}`;
+        let dateStr = 'N/A';
+        if (booking.date) {
+          try {
+            const parsedDate = new Date(booking.date);
+            if (!isNaN(parsedDate.getTime())) {
+              dateStr = parsedDate.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+            } else {
+              dateStr = booking.date;
+            }
+          } catch (e) {
+            console.error('Error formatting date:', e);
+            dateStr = booking.date;
+          }
+        }
+        bookingDateTimeEl.textContent = `${dateStr} | ${booking.time_slot || 'N/A'}`;
       }
       if (bookingStatusEl) {
         bookingStatusEl.textContent = booking.status || 'Scheduled';
