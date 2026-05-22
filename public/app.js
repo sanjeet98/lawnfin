@@ -1033,7 +1033,7 @@ function renderProfessionals() {
     
     const chatFallbackText = document.querySelector('#chat-no-selection p');
     if (chatFallbackText) {
-      chatFallbackText.textContent = 'Select a consultation from the list on the left to start chatting and upload paperwork.';
+      chatFallbackText.textContent = 'Select a consultation from the list on the left to start chatting.';
     }
 
     const typeFilter = document.querySelector('.expert-nav-tabs .tab-btn.active').getAttribute('data-type');
