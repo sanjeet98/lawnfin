@@ -2599,7 +2599,7 @@ function initProfile() {
         const res = await fetch('/api/users/profile/picture', {
           method: 'POST',
           headers: {
-            'Authorization': getHeaders().Authorization
+            'x-user-id': localStorage.getItem('lawnfin_userId') || ''
           },
           body: formData
         });

@@ -3178,17 +3178,19 @@ input:user-valid:focus, select:user-valid:focus, textarea:user-valid:focus {
   display: none;
   flex-direction: column;
   height: 100%;
+  overflow: hidden;
 }
 
 #page-ai-agent.active {
   display: flex;
+  flex-direction: column;
 }
 
 .agent-chat-container {
   display: flex;
   flex-direction: column;
   flex: 1;
-  min-height: 500px;
+  min-height: 0;
   background: var(--bg-card);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-lg);
@@ -3295,7 +3297,7 @@ input:user-valid:focus, select:user-valid:focus, textarea:user-valid:focus {
   gap: 16px;
   padding-right: 8px;
   margin-bottom: 15px;
-  min-height: 200px;
+  min-height: 100px;
 }
 
 /* Custom Scrollbar for Chat Messages */
@@ -3814,6 +3816,164 @@ input:user-valid:focus, select:user-valid:focus, textarea:user-valid:focus {
   .role-segmented-control label {
     font-size: 10px;
     padding: 6px 2px;
+  }
+}
+
+/* General Layout Responsiveness & AI Agent View Compatibility */
+@media (max-width: 768px) {
+  :root {
+    --sidebar-width: 70px;
+  }
+
+  .sidebar-container {
+    padding: 24px 8px;
+    align-items: center;
+  }
+
+  .sidebar-logo .logo-text {
+    display: none;
+  }
+
+  .sidebar-logo {
+    padding-left: 0;
+    margin-bottom: 24px;
+    justify-content: center;
+  }
+
+  .sidebar-nav {
+    align-items: center;
+    gap: 12px;
+  }
+
+  .nav-link {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 0;
+    color: transparent;
+  }
+
+  .nav-link:hover {
+    color: transparent;
+  }
+
+  .nav-link .nav-icon {
+    margin: 0;
+    width: 22px;
+    height: 22px;
+  }
+
+  .sidebar-footer {
+    display: none;
+  }
+
+  .app-header {
+    padding: 0 16px;
+  }
+
+  .header-search {
+    display: none;
+  }
+
+  .user-info {
+    display: none;
+  }
+
+  .user-profile-menu {
+    gap: 8px;
+  }
+
+  .logout-btn span {
+    display: none;
+  }
+
+  .logout-btn {
+    padding: 8px;
+    border-radius: 50%;
+  }
+
+  .page-content-wrapper {
+    padding: 16px;
+  }
+
+  .view-header {
+    margin-bottom: 20px;
+  }
+
+  .agent-chat-container {
+    padding: 15px;
+  }
+
+  .agent-chat-header {
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+  }
+
+  .agent-suggestions-grid {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .agent-chat-container {
+    padding: 12px;
+  }
+
+  .agent-chat-header {
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+  }
+
+  .agent-avatar-wrap {
+    width: 36px;
+    height: 36px;
+  }
+
+  .agent-avatar-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .agent-header-info h3 {
+    font-size: 14px;
+  }
+
+  .agent-role-badge {
+    font-size: 8px;
+    padding: 1px 6px;
+  }
+
+  .clear-chat-btn {
+    padding: 4px 8px;
+  }
+
+  .clear-chat-btn span {
+    display: none;
+  }
+
+  .suggestion-card {
+    padding: 8px 12px;
+  }
+
+  .suggestion-card h5 {
+    font-size: 11px;
+  }
+
+  .suggestion-card p {
+    font-size: 9px;
+  }
+
+  .agent-chat-input-row {
+    padding-top: 10px;
+    gap: 8px;
+  }
+
+  .agent-chat-input-row input {
+    padding: 10px 12px;
+    font-size: 13px;
   }
 }
 
