@@ -148,6 +148,41 @@ app.use(async (req, res, next) => {
   }
 });
 
+// Sync public.users record fields with user_metadata from Supabase Auth if columns are NULL
+async function syncUserProfileFields(dbUser, authUser) {
+  if (!dbUser || !authUser) return dbUser;
+
+  const meta = authUser.user_metadata || {};
+  const updates = {};
+
+  if (dbUser.gender === null && meta.gender) updates.gender = meta.gender;
+  if (dbUser.age === null && meta.age) updates.age = parseInt(meta.age, 10);
+  if (dbUser.profession === null && meta.profession) updates.profession = meta.profession;
+  if (dbUser.annual_income === null && meta.annual_income) updates.annual_income = parseFloat(meta.annual_income);
+  if (dbUser.name === null && meta.name) updates.name = meta.name;
+
+  if (Object.keys(updates).length > 0) {
+    console.log(`Syncing profile fields from auth metadata for user ${dbUser.id}:`, updates);
+    try {
+      const { data: updated, error } = await supabase
+        .from('users')
+        .update(updates)
+        .eq('id', dbUser.id)
+        .select('id, name, email, role, gender, age, profession, annual_income, profile_picture_url')
+        .maybeSingle();
+
+      if (error) {
+        console.warn("Non-blocking warning: Failed to sync user metadata to public.users:", error.message);
+      } else if (updated) {
+        return updated;
+      }
+    } catch (err) {
+      console.warn("Non-blocking warning: Error in syncUserProfileFields:", err.message);
+    }
+  }
+  return dbUser;
+}
+
 /* ==========================================================================
    AUTHENTICATION API
    ========================================================================== */
@@ -418,13 +453,18 @@ app.post('/api/auth/login', async (req, res) => {
       return res.status(404).json({ error: "User profile record not found. Trigger sync may have failed." });
     }
 
+    let finalDbUser = dbUser;
+    if (dbUser && authUser) {
+      finalDbUser = await syncUserProfileFields(dbUser, authUser);
+    }
+
     // Direct professional fallback check on login
-    if (dbUser.role === 'lawyer' || dbUser.role === 'ca') {
+    if (finalDbUser.role === 'lawyer' || finalDbUser.role === 'ca') {
       try {
         const { data: existingProf } = await supabase
           .from('professionals')
           .select('id')
-          .eq('user_id', dbUser.id)
+          .eq('user_id', finalDbUser.id)
           .maybeSingle();
 
         if (!existingProf) {
@@ -433,9 +473,9 @@ app.post('/api/auth/login', async (req, res) => {
           const { error: insertProfErr } = await supabase
             .from('professionals')
             .insert([{
-              user_id: dbUser.id,
+              user_id: finalDbUser.id,
               title: meta.title || 'Professional',
-              type: dbUser.role,
+              type: finalDbUser.role,
               specialization: meta.specialization || 'General',
               experience_years: meta.experience_years ? parseInt(meta.experience_years, 10) : 0,
               hourly_rate: meta.hourly_rate ? parseFloat(meta.hourly_rate) : 0,
@@ -451,7 +491,7 @@ app.post('/api/auth/login', async (req, res) => {
       }
     }
 
-    res.json(dbUser);
+    res.json(finalDbUser);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -515,6 +555,10 @@ app.post('/api/auth/sync', async (req, res) => {
 
       if (insertErr) throw insertErr;
       dbUser = inserted;
+    }
+
+    if (dbUser && user) {
+      dbUser = await syncUserProfileFields(dbUser, user);
     }
 
     // Direct professional fallback check on sync
@@ -681,7 +725,11 @@ app.get('/api/professionals', async (req, res) => {
 
     // Flatten nested user details to match dashboard contracts
     let result = data.map(item => {
-      const userObj = item.users || {};
+      let userObj = item.users;
+      if (Array.isArray(userObj)) {
+        userObj = userObj[0];
+      }
+      userObj = userObj || {};
       return {
         ...item,
         name: userObj.name || '',
@@ -723,10 +771,16 @@ app.get('/api/professionals/:id', async (req, res) => {
       return res.status(404).json({ error: "Professional profile not found." });
     }
 
+    let userObj = prof.users;
+    if (Array.isArray(userObj)) {
+      userObj = userObj[0];
+    }
+    userObj = userObj || {};
+
     const result = {
       ...prof,
-      name: prof.users ? prof.users.name : '',
-      email: prof.users ? prof.users.email : '',
+      name: userObj.name || '',
+      email: userObj.email || '',
       available_slots: JSON.parse(prof.available_slots || "[]")
     };
     delete result.users;
@@ -759,8 +813,18 @@ app.get('/api/bookings', async (req, res) => {
       if (error) throw error;
 
       const bookings = data.map(b => {
-        const prof = b.professionals || {};
-        const profUser = prof.users || {};
+        let prof = b.professionals;
+        if (Array.isArray(prof)) {
+          prof = prof[0];
+        }
+        prof = prof || {};
+
+        let profUser = prof.users;
+        if (Array.isArray(profUser)) {
+          profUser = profUser[0];
+        }
+        profUser = profUser || {};
+
         return {
           ...b,
           title: prof.title,
@@ -805,7 +869,11 @@ app.get('/api/bookings', async (req, res) => {
       if (error) throw error;
 
       const bookings = data.map(b => {
-        const client = b.users || {};
+        let client = b.users;
+        if (Array.isArray(client)) {
+          client = client[0];
+        }
+        client = client || {};
         return {
           ...b,
           client_name: client.name || '',
