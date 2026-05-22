@@ -946,7 +946,7 @@ app.post('/api/bookings', async (req, res) => {
         booking_id: booking.id,
         sender_id: prof.user_id,
         receiver_id: userId,
-        message_text: "Thank you for booking a consultation. Please explain details of your legal or financial query and upload any relevant documents here."
+        message_text: "Thank you for booking a consultation. Please explain details of your legal or financial query."
       }]);
 
     if (msgErr) throw msgErr;
