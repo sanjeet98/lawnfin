@@ -421,6 +421,7 @@ async function loadAppState() {
 
     // Adjust navigation or dashboard fields for professional accounts
     const badgeEl = document.querySelector('.user-role-badge');
+    const profBtn = document.querySelector('button[data-target="professionals"]');
     if (state.currentUser.role !== 'client') {
       badgeEl.textContent = `${state.currentUser.role} Dashboard`;
       // Auto-hide elements not relevant to professional, e.g. Policy tracker link
@@ -432,9 +433,23 @@ async function loadAppState() {
           if (l.getAttribute('data-target') === 'dashboard') l.classList.add('active');
         });
       }
+      // Rename Expert Connect to Client Bookings for lawyers and CAs
+      if (profBtn) {
+        profBtn.innerHTML = `
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Client Bookings
+        `;
+      }
     } else {
       badgeEl.textContent = 'Demo Client';
       document.querySelector('button[data-target="policies"]').style.display = 'flex';
+      // Reset name for client accounts
+      if (profBtn) {
+        profBtn.innerHTML = `
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Expert Connect
+        `;
+      }
     }
 
     // 2. Fetch Policies (if client)
@@ -520,8 +535,12 @@ function renderDashboard() {
   const bookingsContainer = document.getElementById('dashboard-bookings-list');
   bookingsContainer.innerHTML = '';
 
+  const isClient = state.currentUser.role === 'client';
+
   if (state.bookings.length === 0) {
-    bookingsContainer.innerHTML = '<p class="no-data-msg">No upcoming consultations. Go to "Expert Connect" to book a CA or Lawyer.</p>';
+    bookingsContainer.innerHTML = isClient 
+      ? '<p class="no-data-msg">No upcoming consultations. Go to "Expert Connect" to book a CA or Lawyer.</p>'
+      : '<p class="no-data-msg">No upcoming consultations. Once clients book slots with you, they will appear here.</p>';
     return;
   }
 
@@ -532,7 +551,6 @@ function renderDashboard() {
     const formattedDate = new Date(booking.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
     
     // Customize text depending on active role
-    const isClient = state.currentUser.role === 'client';
     const partnerName = isClient ? booking.professional_name : booking.client_name;
     const partnerRole = isClient ? (booking.type === 'ca' ? 'Chartered Accountant' : 'Advocate') : 'Client';
 
@@ -958,18 +976,76 @@ function renderClaimAnalysisResult(result) {
    ========================================================================== */
 
 function renderProfessionals() {
-  const typeFilter = document.querySelector('.expert-nav-tabs .tab-btn.active').getAttribute('data-type');
+  const isClient = state.currentUser.role === 'client';
   
-  if (typeFilter === 'bookings') {
-    // Render consultation chat section
+  if (!isClient) {
+    // Revamp for Lawyer/CA accounts: Hide directory, always show bookings pane
     document.getElementById('expert-directory-pane').classList.remove('active');
     document.getElementById('expert-consultations-pane').classList.add('active');
+    
+    // Customize Header
+    const viewHeader = document.querySelector('#page-professionals .view-header');
+    if (viewHeader) {
+      const titleEl = viewHeader.querySelector('.view-title');
+      const subtitleEl = viewHeader.querySelector('.view-subtitle');
+      if (titleEl) titleEl.textContent = 'Client Bookings';
+      if (subtitleEl) subtitleEl.textContent = 'Manage active consultations, view client details, and chat with clients who booked you.';
+      
+      // Hide search bar wrapper
+      const searchWrap = viewHeader.querySelector('.expert-search-wrap');
+      if (searchWrap) searchWrap.style.display = 'none';
+    }
+    
+    // Hide tabs wrapper
+    const navTabs = document.querySelector('#page-professionals .expert-nav-tabs');
+    if (navTabs) navTabs.style.display = 'none';
+    
     renderConsultationList();
+
+    // Automatically select the first client booking if no booking is active
+    if (state.bookings.length > 0) {
+      const activeId = state.activeBookingId || state.bookings[0].id;
+      loadConsultationChat(activeId);
+    } else {
+      document.getElementById('chat-active-window').style.display = 'none';
+      document.getElementById('chat-no-selection').style.display = 'flex';
+      const chatFallbackText = document.querySelector('#chat-no-selection p');
+      if (chatFallbackText) {
+        chatFallbackText.textContent = 'No client bookings found. Once clients book slots, they will appear here.';
+      }
+    }
   } else {
-    // Render directory grid
-    document.getElementById('expert-consultations-pane').classList.remove('active');
-    document.getElementById('expert-directory-pane').classList.add('active');
-    renderExpertCards(typeFilter);
+    // Original view logic for Client accounts
+    // Restore Header Titles and search bar visibility if it was hidden
+    const viewHeader = document.querySelector('#page-professionals .view-header');
+    if (viewHeader) {
+      const titleEl = viewHeader.querySelector('.view-title');
+      const subtitleEl = viewHeader.querySelector('.view-subtitle');
+      if (titleEl) titleEl.textContent = 'Connect with Experts';
+      if (subtitleEl) subtitleEl.textContent = 'Consult verified Chartered Accountants and Lawyers. Review slots and chat live on cases.';
+      
+      const searchWrap = viewHeader.querySelector('.expert-search-wrap');
+      if (searchWrap) searchWrap.style.display = 'flex';
+    }
+    
+    const navTabs = document.querySelector('#page-professionals .expert-nav-tabs');
+    if (navTabs) navTabs.style.display = 'flex';
+    
+    const chatFallbackText = document.querySelector('#chat-no-selection p');
+    if (chatFallbackText) {
+      chatFallbackText.textContent = 'Select a consultation from the list on the left to start chatting and upload paperwork.';
+    }
+
+    const typeFilter = document.querySelector('.expert-nav-tabs .tab-btn.active').getAttribute('data-type');
+    if (typeFilter === 'bookings') {
+      document.getElementById('expert-directory-pane').classList.remove('active');
+      document.getElementById('expert-consultations-pane').classList.add('active');
+      renderConsultationList();
+    } else {
+      document.getElementById('expert-consultations-pane').classList.remove('active');
+      document.getElementById('expert-directory-pane').classList.add('active');
+      renderExpertCards(typeFilter);
+    }
   }
 }
 
@@ -1140,6 +1216,60 @@ async function loadConsultationChat(bookingId) {
 
   document.getElementById('chat-recipient-name').textContent = dispName;
   document.getElementById('chat-consultation-title').textContent = booking.description;
+
+  // Render client details sidebar for professionals
+  const clientInfoSidebar = document.getElementById('client-info-sidebar');
+  if (clientInfoSidebar) {
+    if (!isClient) {
+      clientInfoSidebar.style.display = 'flex';
+      
+      const clientNameEl = document.getElementById('client-info-name');
+      const clientEmailEl = document.getElementById('client-info-email');
+      const clientAgeEl = document.getElementById('client-info-age');
+      const clientGenderEl = document.getElementById('client-info-gender');
+      const clientProfessionEl = document.getElementById('client-info-profession');
+      const clientIncomeEl = document.getElementById('client-info-income');
+      const clientAvatarEl = document.getElementById('client-info-avatar');
+      
+      const bookingDateTimeEl = document.getElementById('booking-info-datetime');
+      const bookingStatusEl = document.getElementById('booking-info-status');
+      
+      if (clientNameEl) clientNameEl.textContent = booking.client_name || 'N/A';
+      if (clientEmailEl) clientEmailEl.textContent = booking.client_email || 'N/A';
+      if (clientAgeEl) clientAgeEl.textContent = booking.client_age || 'N/A';
+      if (clientGenderEl) {
+        clientGenderEl.textContent = booking.client_gender 
+          ? booking.client_gender.charAt(0).toUpperCase() + booking.client_gender.slice(1) 
+          : 'N/A';
+      }
+      if (clientProfessionEl) clientProfessionEl.textContent = booking.client_profession || 'Not Specified';
+      if (clientIncomeEl) {
+        clientIncomeEl.textContent = booking.client_annual_income 
+          ? `₹${parseFloat(booking.client_annual_income).toLocaleString('en-IN')}` 
+          : 'Not Specified';
+      }
+      
+      if (clientAvatarEl) {
+        if (booking.client_profile_picture_url) {
+          clientAvatarEl.innerHTML = `<img src="${booking.client_profile_picture_url}" alt="${booking.client_name}">`;
+        } else {
+          const names = (booking.client_name || '').split(' ');
+          const initials = names.map(n => n.charAt(0)).join('').toUpperCase().slice(0, 2);
+          clientAvatarEl.innerHTML = initials || 'CL';
+        }
+      }
+      
+      if (bookingDateTimeEl) {
+        const formattedBookingDate = new Date(booking.date).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+        bookingDateTimeEl.textContent = `${formattedBookingDate} | ${booking.time_slot}`;
+      }
+      if (bookingStatusEl) {
+        bookingStatusEl.textContent = booking.status || 'Scheduled';
+      }
+    } else {
+      clientInfoSidebar.style.display = 'none';
+    }
+  }
 
   // Load message logs immediately
   await fetchAndRenderMessages();
@@ -2230,7 +2360,18 @@ async function checkRealtimeNotifications() {
   try {
     const bookingsRes = await fetch('/api/bookings', { headers: getHeaders() });
     if (bookingsRes.ok) {
-      state.bookings = await bookingsRes.json();
+      const newBookings = await bookingsRes.json();
+      const changed = JSON.stringify(state.bookings) !== JSON.stringify(newBookings);
+      if (changed) {
+        state.bookings = newBookings;
+        if (state.activeTab === 'professionals') {
+          if (state.currentUser.role === 'client') {
+            renderProfessionals();
+          } else {
+            renderConsultationList();
+          }
+        }
+      }
     }
     if (state.currentUser.role === 'client') {
       const policiesRes = await fetch('/api/policies', { headers: getHeaders() });

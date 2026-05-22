@@ -3977,3 +3977,146 @@ input:user-valid:focus, select:user-valid:focus, textarea:user-valid:focus {
   }
 }
 
+/* ==========================================================================
+   5. CLIENT DETAILS PANEL FOR LAWYERS & CAS
+   ========================================================================== */
+
+.chat-body-row {
+  display: flex;
+  flex-direction: row;
+  flex-grow: 1;
+  overflow: hidden;
+  height: 100%;
+}
+
+.chat-conversation-area {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  height: 100%;
+  overflow: hidden;
+}
+
+.client-info-sidebar {
+  width: 320px;
+  border-left: 1px solid var(--border-light);
+  background-color: hsla(223, 40%, 6%, 0.35);
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  overflow-y: auto;
+  gap: 20px;
+}
+
+.client-info-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.client-avatar-large {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: radial-gradient(circle at top right, var(--primary), var(--primary-hover));
+  color: var(--text-dark);
+  font-size: 24px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px var(--primary-glow);
+  font-family: 'Outfit', sans-serif;
+  overflow: hidden;
+}
+
+.client-avatar-large img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.client-info-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.client-info-email {
+  font-size: 13px;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+.sidebar-divider {
+  border: 0;
+  height: 1px;
+  background-color: var(--border-light);
+  margin: 0;
+}
+
+.client-info-details, .booking-info-details {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.booking-info-details h4 {
+  font-size: 13px;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.info-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.info-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.03em;
+  font-weight: 500;
+}
+
+.info-value {
+  font-size: 13px;
+  color: var(--text-main);
+  font-weight: 500;
+}
+
+.info-value.status-badge {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 4px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  background-color: var(--status-success-bg);
+  color: var(--status-success);
+  border: 1px solid hsla(145, 63%, 42%, 0.2);
+  text-transform: capitalize;
+}
+
+@media (max-width: 992px) {
+  .client-info-sidebar {
+    width: 250px;
+    padding: 16px;
+    gap: 16px;
+  }
+  .client-avatar-large {
+    width: 60px;
+    height: 60px;
+    font-size: 20px;
+  }
+}
+
+

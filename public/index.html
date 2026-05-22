@@ -707,15 +707,58 @@
                     </div>
                   </div>
                   
-                  <div class="chat-messages-container" id="chat-messages-container">
-                    <!-- Populated dynamically -->
-                  </div>
+                  <div class="chat-body-row">
+                    <div class="chat-conversation-area">
+                      <div class="chat-messages-container" id="chat-messages-container">
+                        <!-- Populated dynamically -->
+                      </div>
 
-                  <form class="chat-input-bar" id="chat-message-form">
-                    <label for="chat-message-text" class="sr-only">Type message</label>
-                    <input type="text" id="chat-message-text" placeholder="Explain your query, upload info..." required autocomplete="off">
-                    <button type="submit" class="primary-btn">Send</button>
-                  </form>
+                      <form class="chat-input-bar" id="chat-message-form">
+                        <label for="chat-message-text" class="sr-only">Type message</label>
+                        <input type="text" id="chat-message-text" placeholder="Explain your query, upload info..." required autocomplete="off">
+                        <button type="submit" class="primary-btn">Send</button>
+                      </form>
+                    </div>
+
+                    <div id="client-info-sidebar" class="client-info-sidebar" style="display: none;">
+                      <div class="client-info-header">
+                        <div class="client-avatar-large" id="client-info-avatar">C</div>
+                        <h3 id="client-info-name">Client Name</h3>
+                        <span class="client-info-email" id="client-info-email">client@example.com</span>
+                      </div>
+                      <hr class="sidebar-divider">
+                      <div class="client-info-details">
+                        <div class="info-group">
+                          <span class="info-label">Age</span>
+                          <span class="info-value" id="client-info-age">N/A</span>
+                        </div>
+                        <div class="info-group">
+                          <span class="info-label">Gender</span>
+                          <span class="info-value" id="client-info-gender">N/A</span>
+                        </div>
+                        <div class="info-group">
+                          <span class="info-label">Profession</span>
+                          <span class="info-value" id="client-info-profession">N/A</span>
+                        </div>
+                        <div class="info-group">
+                          <span class="info-label">Annual Income</span>
+                          <span class="info-value" id="client-info-income">N/A</span>
+                        </div>
+                      </div>
+                      <hr class="sidebar-divider">
+                      <div class="booking-info-details">
+                        <h4>Consultation Details</h4>
+                        <div class="info-group">
+                          <span class="info-label">Slot Details</span>
+                          <span class="info-value" id="booking-info-datetime">N/A</span>
+                        </div>
+                        <div class="info-group">
+                          <span class="info-label">Status</span>
+                          <span class="info-value status-badge" id="booking-info-status">Scheduled</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

@@ -786,7 +786,19 @@ app.get('/api/bookings', async (req, res) => {
 
       const { data, error } = await supabase
         .from('bookings')
-        .select('*, users:user_id(name, email)')
+        .select(`
+          *,
+          users:user_id(
+            id,
+            name,
+            email,
+            gender,
+            age,
+            profession,
+            annual_income,
+            profile_picture_url
+          )
+        `)
         .eq('professional_id', prof.id)
         .order('date', { ascending: false });
 
@@ -797,7 +809,12 @@ app.get('/api/bookings', async (req, res) => {
         return {
           ...b,
           client_name: client.name || '',
-          client_email: client.email || ''
+          client_email: client.email || '',
+          client_gender: client.gender || '',
+          client_age: client.age || '',
+          client_profession: client.profession || '',
+          client_annual_income: client.annual_income || '',
+          client_profile_picture_url: client.profile_picture_url || ''
         };
       });
       res.json(bookings);
