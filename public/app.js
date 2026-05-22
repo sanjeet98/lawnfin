@@ -475,6 +475,17 @@ function renderCurrentView() {
   } else if (state.activeTab === 'professionals') {
     renderProfessionals();
     document.getElementById('page-professionals').classList.add('active');
+    // Instantly fetch fresh professionals in the background and re-render
+    fetch('/api/professionals', { headers: getHeaders() })
+      .then(res => {
+        if (res.ok) return res.json();
+        throw new Error('Failed to fetch professionals');
+      })
+      .then(data => {
+        state.experts = data;
+        renderProfessionals();
+      })
+      .catch(err => console.error('Error refreshing professionals list:', err));
   } else if (state.activeTab === 'legal-info') {
     // Reset tabs
     document.getElementById('page-legal-info').classList.add('active');
@@ -2225,6 +2236,19 @@ async function checkRealtimeNotifications() {
       const policiesRes = await fetch('/api/policies', { headers: getHeaders() });
       if (policiesRes.ok) {
         state.policies = await policiesRes.json();
+      }
+
+      // Fetch the latest professionals list in the background
+      const profsRes = await fetch('/api/professionals', { headers: getHeaders() });
+      if (profsRes.ok) {
+        const newExperts = await profsRes.json();
+        const changed = JSON.stringify(state.experts) !== JSON.stringify(newExperts);
+        if (changed) {
+          state.experts = newExperts;
+          if (state.activeTab === 'professionals') {
+            renderProfessionals();
+          }
+        }
       }
     }
   } catch (err) {

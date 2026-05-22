@@ -1,25 +1,102 @@
 const { supabase } = require('./database');
 
 async function cleanDatabase() {
-  // Delete records in appropriate order to respect foreign key constraints:
-  // messages -> bookings -> policies -> professionals -> users -> ai_chats
-  const { error: aiChatErr } = await supabase.from('ai_chats').delete().neq('id', 0);
-  if (aiChatErr) console.warn("Warning clearing ai_chats:", aiChatErr.message);
+  // Select user IDs for the test accounts
+  const testEmails = ['sanjeet@lawnfin.com', 'harish@lawnfin.com'];
+  const { data: testUsers, error: userFetchErr } = await supabase
+    .from('users')
+    .select('id')
+    .in('email', testEmails);
 
-  const { error: msgErr } = await supabase.from('messages').delete().neq('id', 0);
-  if (msgErr) console.warn("Warning clearing messages:", msgErr.message);
+  if (userFetchErr) {
+    console.error("Warning: Error fetching test users for cleanup:", userFetchErr.message);
+    return;
+  }
 
-  const { error: bookingErr } = await supabase.from('bookings').delete().neq('id', 0);
-  if (bookingErr) console.warn("Warning clearing bookings:", bookingErr.message);
+  if (!testUsers || testUsers.length === 0) {
+    console.log("No test users found to clean up.");
+    return;
+  }
 
-  const { error: policyErr } = await supabase.from('policies').delete().neq('id', 0);
-  if (policyErr) console.warn("Warning clearing policies:", policyErr.message);
+  const testUserIds = testUsers.map(u => u.id);
 
-  const { error: profErr } = await supabase.from('professionals').delete().neq('id', 0);
-  if (profErr) console.warn("Warning clearing professionals:", profErr.message);
+  // 1. Get professionals associated with test users
+  const { data: testProfs, error: profFetchErr } = await supabase
+    .from('professionals')
+    .select('id')
+    .in('user_id', testUserIds);
 
-  const { error: userErr } = await supabase.from('users').delete().neq('id', 0);
-  if (userErr) console.warn("Warning clearing users:", userErr.message);
+  if (profFetchErr) {
+    console.warn("Warning: Error fetching test professionals for cleanup:", profFetchErr.message);
+  }
+  const testProfIds = testProfs ? testProfs.map(p => p.id) : [];
+
+  // 2. Get bookings associated with these test users or professionals
+  let testBookingIds = [];
+  if (testUserIds.length > 0 || testProfIds.length > 0) {
+    const filters = [];
+    if (testUserIds.length > 0) {
+      filters.push(`user_id.in.(${testUserIds.join(',')})`);
+    }
+    if (testProfIds.length > 0) {
+      filters.push(`professional_id.in.(${testProfIds.join(',')})`);
+    }
+    if (filters.length > 0) {
+      const { data: testBookings, error: bookingFetchErr } = await supabase
+        .from('bookings')
+        .select('id')
+        .or(filters.join(','));
+      
+      if (bookingFetchErr) {
+        console.warn("Warning: Error fetching test bookings for cleanup:", bookingFetchErr.message);
+      } else {
+        testBookingIds = testBookings ? testBookings.map(b => b.id) : [];
+      }
+    }
+  }
+
+  // Delete records in appropriate order to respect foreign key constraints
+  if (testUserIds.length > 0) {
+    const { error: aiChatErr } = await supabase
+      .from('ai_chats')
+      .delete()
+      .in('user_id', testUserIds);
+    if (aiChatErr) console.warn("Warning clearing test ai_chats:", aiChatErr.message);
+  }
+
+  if (testBookingIds.length > 0) {
+    const { error: msgErr } = await supabase
+      .from('messages')
+      .delete()
+      .in('booking_id', testBookingIds);
+    if (msgErr) console.warn("Warning clearing test messages:", msgErr.message);
+
+    const { error: bookingErr } = await supabase
+      .from('bookings')
+      .delete()
+      .in('id', testBookingIds);
+    if (bookingErr) console.warn("Warning clearing test bookings:", bookingErr.message);
+  }
+
+  if (testUserIds.length > 0) {
+    const { error: policyErr } = await supabase
+      .from('policies')
+      .delete()
+      .in('user_id', testUserIds);
+    if (policyErr) console.warn("Warning clearing test policies:", policyErr.message);
+
+    const { error: profErr } = await supabase
+      .from('professionals')
+      .delete()
+      .in('user_id', testUserIds);
+    if (profErr) console.warn("Warning clearing test professionals:", profErr.message);
+
+    const { error: userErr } = await supabase
+      .from('users')
+      .delete()
+      .in('id', testUserIds);
+    if (userErr) console.warn("Warning clearing test users:", userErr.message);
+  }
 }
 
 async function runTests() {
@@ -291,10 +368,19 @@ async function runTests() {
     }
 
     console.log("\n✓ All automated API, Database, and Flow checks passed successfully!");
-    process.exit(0);
+    process.exitCode = 0;
   } catch (err) {
     console.error("\n❌ Verification Failed:", err.message);
-    process.exit(1);
+    process.exitCode = 1;
+  } finally {
+    console.log("\nCleaning up test records...");
+    try {
+      await cleanDatabase();
+      console.log("✓ Cleanup completed.");
+    } catch (cleanErr) {
+      console.error("Warning during cleanup:", cleanErr.message);
+    }
+    process.exit(process.exitCode);
   }
 }
 

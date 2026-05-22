@@ -322,6 +322,44 @@ app.post('/api/auth/signup', async (req, res) => {
       console.warn("Non-blocking warning during signup direct update fallback:", fallbackErr);
     }
 
+    // Direct professional fallback insert/upsert
+    if (role === 'lawyer' || role === 'ca') {
+      try {
+        const { data: existingProf, error: fetchProfErr } = await supabase
+          .from('professionals')
+          .select('id')
+          .eq('user_id', dbUser.id)
+          .maybeSingle();
+        
+        const defaultSlots = JSON.stringify(["09:00 AM", "10:00 AM", "11:00 AM", "02:00 PM", "03:00 PM", "04:00 PM"]);
+        const profData = {
+          user_id: dbUser.id,
+          title,
+          type: role,
+          specialization,
+          experience_years: parseInt(experience_years, 10),
+          hourly_rate: parseFloat(hourly_rate),
+          bio: bio || '',
+          available_slots: defaultSlots
+        };
+
+        if (existingProf) {
+          const { error: updateProfErr } = await supabase
+            .from('professionals')
+            .update(profData)
+            .eq('id', existingProf.id);
+          if (updateProfErr) console.warn("Non-blocking warning: Failed to update professional record:", updateProfErr.message);
+        } else {
+          const { error: insertProfErr } = await supabase
+            .from('professionals')
+            .insert([profData]);
+          if (insertProfErr) console.warn("Non-blocking warning: Failed to insert professional record:", insertProfErr.message);
+        }
+      } catch (profFallbackErr) {
+        console.warn("Non-blocking warning during professional signup fallback:", profFallbackErr);
+      }
+    }
+
     res.status(201).json(dbUser);
   } catch (err) {
     console.error("Error caught during sign up:", err);
@@ -378,6 +416,39 @@ app.post('/api/auth/login', async (req, res) => {
     if (fetchErr) throw fetchErr;
     if (!dbUser) {
       return res.status(404).json({ error: "User profile record not found. Trigger sync may have failed." });
+    }
+
+    // Direct professional fallback check on login
+    if (dbUser.role === 'lawyer' || dbUser.role === 'ca') {
+      try {
+        const { data: existingProf } = await supabase
+          .from('professionals')
+          .select('id')
+          .eq('user_id', dbUser.id)
+          .maybeSingle();
+
+        if (!existingProf) {
+          const defaultSlots = JSON.stringify(["09:00 AM", "10:00 AM", "11:00 AM", "02:00 PM", "03:00 PM", "04:00 PM"]);
+          const meta = authUser.user_metadata || {};
+          const { error: insertProfErr } = await supabase
+            .from('professionals')
+            .insert([{
+              user_id: dbUser.id,
+              title: meta.title || 'Professional',
+              type: dbUser.role,
+              specialization: meta.specialization || 'General',
+              experience_years: meta.experience_years ? parseInt(meta.experience_years, 10) : 0,
+              hourly_rate: meta.hourly_rate ? parseFloat(meta.hourly_rate) : 0,
+              bio: meta.bio || '',
+              available_slots: defaultSlots
+            }]);
+          if (insertProfErr) {
+            console.warn("Non-blocking warning: Failed to insert professional profile on login fallback:", insertProfErr.message);
+          }
+        }
+      } catch (profErr) {
+        console.warn("Non-blocking warning checking professional profile on login:", profErr);
+      }
     }
 
     res.json(dbUser);
@@ -444,6 +515,39 @@ app.post('/api/auth/sync', async (req, res) => {
 
       if (insertErr) throw insertErr;
       dbUser = inserted;
+    }
+
+    // Direct professional fallback check on sync
+    if (dbUser && (dbUser.role === 'lawyer' || dbUser.role === 'ca')) {
+      try {
+        const { data: existingProf } = await supabase
+          .from('professionals')
+          .select('id')
+          .eq('user_id', dbUser.id)
+          .maybeSingle();
+
+        if (!existingProf) {
+          const defaultSlots = JSON.stringify(["09:00 AM", "10:00 AM", "11:00 AM", "02:00 PM", "03:00 PM", "04:00 PM"]);
+          const meta = user.user_metadata || {};
+          const { error: insertProfErr } = await supabase
+            .from('professionals')
+            .insert([{
+              user_id: dbUser.id,
+              title: meta.title || 'Professional',
+              type: dbUser.role,
+              specialization: meta.specialization || 'General',
+              experience_years: meta.experience_years ? parseInt(meta.experience_years, 10) : 0,
+              hourly_rate: meta.hourly_rate ? parseFloat(meta.hourly_rate) : 0,
+              bio: meta.bio || '',
+              available_slots: defaultSlots
+            }]);
+          if (insertProfErr) {
+            console.warn("Non-blocking warning: Failed to insert professional profile on sync fallback:", insertProfErr.message);
+          }
+        }
+      } catch (profErr) {
+        console.warn("Non-blocking warning checking professional profile on sync:", profErr);
+      }
     }
 
     res.json(dbUser);
